@@ -153,7 +153,7 @@ public class CameraSubsystem extends StealthSubsystem
      */
     public boolean isCamPoseValid(@Nullable LLResult result) {
         if (result != null && result.isValid()) {
-            if (result.getFiducialResults().size() >= 4) {
+            if (result.getFiducialResults().size() >= 3) {
                 Pose camPose = toPedroPose(result.getBotpose_MT2());
                 double taDistance = calcGoalDistanceByTa(result);
                 double camDistance = Targets.getDistanceToTarget(camPose);

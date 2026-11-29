@@ -29,6 +29,9 @@ public class HoodSubsystem extends StealthSubsystem {
     public double angleOverride = 0;
     private static final double DEFAULT_POSITION = 0.5;
 
+    public void resetHoodAngle(){
+        this.angleOverride = DEFAULT_POSITION;
+    }
     public HoodSubsystem(HardwareMap map) {
         hoodServo = map.get(Servo.class, "hoodServo");
         hoodServo.setPosition(DEFAULT_POSITION);

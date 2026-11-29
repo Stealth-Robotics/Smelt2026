@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -27,6 +29,8 @@ public class TestShooterRange extends StealthOpMode {
 
     @Override
     public void initialize() {
+        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
         robot = new RobotSystem(
@@ -59,7 +63,7 @@ public class TestShooterRange extends StealthOpMode {
                 .whenReleased(shooter.stopShootCmd());
 
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(shooter.stopShootCmd())
+                .whenPressed(shooter.startShootCmd())
                 .whenReleased(shooter.stopShootCmd());
 
         operator.getGamepadButton(GamepadKeys.Button.B).whenPressed(() -> {

@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
+import com.arcrobotics.ftclib.controller.PIDFController;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -16,10 +19,11 @@ public class TestShooterPid extends StealthOpMode {
     private GamepadEx operator;
     private RobotSystem robotSystem;
 
-    private double kf = 0.000202; //12.16  2.0
-    private double kp = 0.002; //0.7 5.8
+    private double kf = 0.000215; //0.000215
+    private double kp = 0.002; //0.0009;
 
-    private double ki = 0.0001;
+    private double ki = 0.00005;
+    private double kd = 0.00005; //0.00001;
 
     private static final double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
 
@@ -29,6 +33,7 @@ public class TestShooterPid extends StealthOpMode {
 
     @Override
     public void initialize() {
+        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         stepIndex = 1;
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
@@ -37,7 +42,7 @@ public class TestShooterPid extends StealthOpMode {
                  driver,
                  operator);
         configBindings();
-        robotSystem.getShooter().setController(kp, ki,0, kf);
+        robotSystem.getShooter().setController(kp, ki,kd, kf);
         schedule(this.printInfo());
     }
 
@@ -74,32 +79,32 @@ public class TestShooterPid extends StealthOpMode {
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(()-> {
            kf += stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(()->{
             kf -= stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(()-> {
             kp += stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(()->{
             kp -= stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.Y).whenPressed(()->{
             ki += stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(()->{
             ki -= stepSizes[stepIndex];
-            shooter.setController(kp, ki, 0, kf);
+            shooter.setController(kp, ki, kd, kf);
         });
 
 
@@ -107,15 +112,18 @@ public class TestShooterPid extends StealthOpMode {
 
     public Command printInfo() {
         return new RunCommand(() ->{
-            telemetry.addData("Motor1 Ticks", robotSystem.getShooter().getShooterMotor1().getVelocity());
-            telemetry.addData("Motor2 Ticks", robotSystem.getShooter().getShooterMotor2().getVelocity());
-           telemetry.addData("Step Index", stepIndex);
-           telemetry.addData("Step Value", "%.6f", stepSizes[stepIndex]);
-           telemetry.addData("KP","%.6f", kp);
-           telemetry.addData("KF","%.6f", kf);
-           telemetry.addData("KI","%.6f", ki);
-           telemetry.addData("TargetRPM", robotSystem.getShooter().getTargetRpm());
-           telemetry.addData("CurrentRPM", robotSystem.getShooter().getCurrentRpm());
+            PIDFController shooterPid = robotSystem.getShooter().getShooterPid();
+           telemetry.addData("K Step Index", stepIndex);
+           telemetry.addData("K Step Value", "%.6f", stepSizes[stepIndex]);
+           telemetry.addData("KP","%.6f", shooterPid.getP());
+           telemetry.addData("KF","%.6f", shooterPid.getF());
+           telemetry.addData("KI","%.6f", shooterPid.getI());
+           telemetry.addData("KD","%.6f", shooterPid.getD());
+           telemetry.addData("RPM Target", robotSystem.getShooter().getTargetRpm());
+           telemetry.addData("RPM Current", robotSystem.getShooter().getCurrentRpm());
+           telemetry.addData("RPM Error", robotSystem.getShooter().getCurrentRpm() - robotSystem.getShooter().getTargetRpm());
+           telemetry.addData("Ticks 1", robotSystem.getShooter().getShooterMotor1().getVelocity());
+           telemetry.addData("Ticks 2", robotSystem.getShooter().getShooterMotor2().getVelocity());
         });
     }
 }

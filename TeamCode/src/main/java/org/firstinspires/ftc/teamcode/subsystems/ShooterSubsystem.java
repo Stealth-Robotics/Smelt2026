@@ -31,17 +31,17 @@ import org.stealthrobotics.library.opmodes.StealthOpMode;
  */
 public class ShooterSubsystem extends StealthSubsystem {
 
-    private final PIDFController shooterPid = new PIDFController(
+    private PIDFController shooterPid = new PIDFController(
             0.002,
-            0.0001,
-            0.0,
-            0.000202
+            0.00005,
+            0.00005,
+            0.000215
     );
 
     private final double baseKf = shooterPid.getF();
 
     /** Adjust for lower voltage compensation boost */
-    private static final double KF_SCALER = 1.0;
+    private static final double KF_SCALER = 0.8;
 
     /** Motor 1 is right side on control hub. */
     private final DcMotorEx shooterMotor1;
@@ -349,6 +349,10 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     public void setController(double kp, double ki, double kd, double kf) {
        shooterPid.setPIDF(kp, ki, kd, kf);
+    }
+
+    public PIDFController getShooterPid() {
+        return shooterPid;
     }
 
     /**

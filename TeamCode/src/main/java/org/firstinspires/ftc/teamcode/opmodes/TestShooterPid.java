@@ -25,7 +25,7 @@ public class TestShooterPid extends StealthOpMode {
     private double ki = 0.00005;
     private double kd = 0.00005; //0.00001;
 
-    private static final double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
+    private static final double[] stepSizes = {0.01, 0.001, 0.0001, 0.00001, 0.000001};
 
     private int stepIndex = 1;
 
@@ -111,19 +111,22 @@ public class TestShooterPid extends StealthOpMode {
     }
 
     public Command printInfo() {
-        return new RunCommand(() ->{
+        return new RunCommand(() -> {
             PIDFController shooterPid = robotSystem.getShooter().getShooterPid();
-           telemetry.addData("K Step Index", stepIndex);
-           telemetry.addData("K Step Value", "%.6f", stepSizes[stepIndex]);
-           telemetry.addData("KP","%.6f", shooterPid.getP());
-           telemetry.addData("KF","%.6f", shooterPid.getF());
-           telemetry.addData("KI","%.6f", shooterPid.getI());
-           telemetry.addData("KD","%.6f", shooterPid.getD());
-           telemetry.addData("RPM Target", robotSystem.getShooter().getTargetRpm());
-           telemetry.addData("RPM Current", robotSystem.getShooter().getCurrentRpm());
-           telemetry.addData("RPM Error", robotSystem.getShooter().getCurrentRpm() - robotSystem.getShooter().getTargetRpm());
-           telemetry.addData("Ticks 1", robotSystem.getShooter().getShooterMotor1().getVelocity());
-           telemetry.addData("Ticks 2", robotSystem.getShooter().getShooterMotor2().getVelocity());
+            telemetry.addData("K Step Index", stepIndex);
+            telemetry.addData("K Step Value", "%.6f", stepSizes[stepIndex]);
+            telemetry.addData("KD", "%.6f", shooterPid.getD());
+            telemetry.addData("KF", "%.6f", kf);
+            telemetry.addData("KF Compensation", "%.6f", shooterPid.getF());
+            telemetry.addData("KI", "%.6f", shooterPid.getI());
+            telemetry.addData("KP", "%.6f", shooterPid.getP());
+            telemetry.addData("RPM Last Target", robotSystem.getShooter().getLastTargetRpm());
+            telemetry.addData("RPM Target", robotSystem.getShooter().getTargetRpm());
+            telemetry.addData("RPM Current", robotSystem.getShooter().getCurrentRpm());
+            telemetry.addData("RPM Error", robotSystem.getShooter().getCurrentRpm() - robotSystem.getShooter().getTargetRpm());
+            telemetry.addData("RAW Power", robotSystem.getShooter().getShooterMotor1().getPower());
+            telemetry.addData("Ticks 1", robotSystem.getShooter().getShooterMotor1().getVelocity());
+            telemetry.addData("Ticks 2", robotSystem.getShooter().getShooterMotor2().getVelocity());
         });
     }
 }

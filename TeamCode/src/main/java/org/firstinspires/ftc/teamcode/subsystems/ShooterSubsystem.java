@@ -33,7 +33,7 @@ public class ShooterSubsystem extends StealthSubsystem {
 
     private PIDFController shooterPid = new PIDFController(
             0.002,
-            0.00005,
+            0.0,
             0.00005,
             0.000215
     );
@@ -75,6 +75,10 @@ public class ShooterSubsystem extends StealthSubsystem {
     private static final double MAX_SHOOT_TIME_MS = 3000;
     /** The current target RPM. */
     private double targetRpm = 0;
+    /** the last target RPM used */
+    private double lastTargetRpm = 0;
+    /** The current RPM of the shooter. */
+    private double currentRpm = 0;
     /** Last known distance, used to resume shooting if no distance is provided. */
     private double lastDistance = 0;
 
@@ -84,7 +88,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     /** The "float" power applied when not actively shooting. */
     private double floatPower = 0;
 
-    private static final double FLOAT_DEFAULT_POWER = 0.55;
+    private static final double FLOAT_DEFAULT_POWER = 0.65;
     /** Minimum distance for lookup tables. */
     public static final double MIN_DISTANCE = 35;
     /** Maximum distance for lookup tables. */
@@ -157,6 +161,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     public void periodic() {
 
         // Update the distance
+        updateRpm();
         updateDistance();
 
         // if we are shooting or waiting to shoot
@@ -247,6 +252,13 @@ public class ShooterSubsystem extends StealthSubsystem {
     }
 
     /**
+     * Called once per loop to update the current RPM.
+     */
+    private void updateRpm() {
+        currentRpm = tpsToRpm(getVelocity());
+    }
+
+    /**
      * Gets the current battery voltage from the hardware map's voltage sensor.
      *
      * @return Battery voltage in Volts.
@@ -327,7 +339,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      * @return the current RPM.
      */
     public double getCurrentRpm() {
-        return tpsToRpm(getVelocity());
+        return currentRpm;
     }
 
     /**
@@ -437,12 +449,25 @@ public class ShooterSubsystem extends StealthSubsystem {
         rpm = Math.clamp(rpm, MIN_RPM, MAX_RPM);
 
         targetRpm = rpm;
+        lastTargetRpm = rpm;
         shooterPid.setSetPoint(rpm);
     }
 
+    /**
+     * Sets the power applied to the shooter motors.
+     * @param power The power level (-1.0 to 1.0).
+     */
     public void setPower (double power) {
         shooterMotor1.setPower(power);
         shooterMotor2.setPower(power);
+    }
+
+    /**
+     * Sticky value for reading the last set (non 0) target RPM
+     * @return the last target RPM
+     */
+    public double getLastTargetRpm()  {
+        return lastTargetRpm;
     }
 
     /**

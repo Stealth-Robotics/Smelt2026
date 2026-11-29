@@ -100,7 +100,7 @@ public class TestShooterRange extends StealthOpMode {
             telemetry.addData("Set Distance", shooter.getCustomDistance());
             telemetry.addData("Camera Distance", CameraSubsystem.calcGoalDistanceByTa(robot.getCamera().getLastResult()));
             telemetry.addData("Pose Distance", Targets.getDistanceToTarget(robot.getDrive().getPose()));
-            telemetry.addData("Shooter Target RPM", shooter.getTargetRpm());
+            telemetry.addData("Shooter Last RPM", shooter.getLastTargetRpm());
             telemetry.addData("Shooter RPM", shooter.getCurrentRpm());
             telemetry.addData("Step Value", "%.5f", rpmSteps[stepIndex]);
             telemetry.addData("RPM Override", rpmboost);

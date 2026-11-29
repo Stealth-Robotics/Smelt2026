@@ -7,7 +7,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
@@ -51,9 +50,12 @@ public class TestRedFarDoubleShot extends BioBuzzAutos{
         return Paths.line(shootToo, parkIt).tangent().with(Constants.foresightConfig.holdPointTranslationalScaling.at(0.0) );
     }
 
+    JiggleSides jiggler;
+
     public void initialize() {
         super.initialize();
         follower.setPose(start);
+        jiggler = new JiggleSides(poseFactory, robot);
     }
 
     @Override
@@ -71,7 +73,7 @@ public class TestRedFarDoubleShot extends BioBuzzAutos{
                                 shooter.stopFloatCmd(),
                                 startHarvestingCmd(),
                                 drive.followPathCmd(harvest(), 2000),
-                                waitCmd(2000),
+                                jiggler.getJiggle(),
                                 shooter.startFloatCmd(),
                                 drive.followPathCmd(shootToo()),
                                 stopHarvestingCmd(),

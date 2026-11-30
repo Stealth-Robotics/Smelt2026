@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
-import org.firstinspires.ftc.teamcode.subsystems.SlabSubsystem;
+//import org.firstinspires.ftc.teamcode.subsystems.SlabSubsystem;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 @TeleOp(name = "TestServo Slab", group = "Tests")
@@ -39,7 +39,7 @@ public class TestServo extends StealthOpMode {
         // Change Servo here to test different servos
         //servo = new HarvesterSubsystem(hardwareMap).getServo();
         //servo = new HoodSubsystem(hardwareMap).getServo();
-        servo = new SlabSubsystem(hardwareMap).getServo();
+        //servo = new SlabSubsystem(hardwareMap).getServo();
         servo.setPosition(position);
         configBindings();
         schedule(this.printInfo());

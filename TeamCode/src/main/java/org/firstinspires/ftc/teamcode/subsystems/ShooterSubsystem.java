@@ -599,7 +599,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     /**
      * Command to resets the boost RPM.
      */
-    public Command resetBoostRpmCommand() {
+    public Command resetBoostRpmCmd() {
         return runOnce(this::resetBoostRpm);
     }
 

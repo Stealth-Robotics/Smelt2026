@@ -100,6 +100,11 @@ public class HoodSubsystem extends StealthSubsystem {
         return runOnce(() -> angleOverride += amount);
     }
 
+    public Command resetAngleOverride() {
+
+        return runOnce(() ->angleOverride = 0);
+    }
+
     public double getAngleOverride() {
         return angleOverride;
     }

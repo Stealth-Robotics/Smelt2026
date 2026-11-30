@@ -141,7 +141,7 @@ public class RobotSystem extends StealthSubsystem {
                 .whenPressed(slabby::toggle);
 
         operator.getGamepadButton(GamepadKeys.Button.Y)
-                .whenPressed(shooter::resetCustomDistance);
+                .whenPressed(shooter.getHood().resetAngleOverride().andThen(shooter.resetBoostRpmCmd()));
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(shooter.adjustBoostRpmCmd(25));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(shooter.adjustBoostRpmCmd(-25));

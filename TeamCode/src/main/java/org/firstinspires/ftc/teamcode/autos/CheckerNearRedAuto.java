@@ -74,7 +74,10 @@ public class CheckerNearRedAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
+        jiggler = new JiggleSides(poseFactory, robot);
     }
+
+    public JiggleSides jiggler;
 
     @Override
     public Command getAutoCommand() {
@@ -84,7 +87,8 @@ public class CheckerNearRedAuto extends BioBuzzAutos
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
                 drive.followPathCmd(harvest(),3000),
-                waitCmd(1500), //2000
+                jiggler.getJiggle(),
+//                waitCmd(1500), //2000
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),
                 intake.stopAutoIntakeCommand(),

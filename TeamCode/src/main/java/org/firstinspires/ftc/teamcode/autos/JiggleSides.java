@@ -42,7 +42,5 @@ public class JiggleSides {
                 new WaitCommand(500)
         );
 
-
-
     }
 }

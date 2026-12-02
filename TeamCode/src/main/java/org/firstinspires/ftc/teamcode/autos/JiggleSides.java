@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static org.firstinspires.ftc.teamcode.autos.BioBuzzAutos.FIELD_CENTER;
+
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -10,12 +12,16 @@ import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
+import org.stealthrobotics.library.Alliance;
 
 public class JiggleSides {
     RobotSystem robot;
-    public JiggleSides(PoseFactory poseFactory, RobotSystem robot) {
-        this.poseFactory = poseFactory;
+    public JiggleSides(RobotSystem robot) {
         this.robot = robot;
+        poseFactory = Alliance.isBlue() ?
+                PoseFactory.degrees()
+                        .rotateAround(FIELD_CENTER,180) :
+                PoseFactory.degrees();
         start = poseFactory.of(12, 47, 180);
         jiggle1 = poseFactory.of(13, 47, 180);
 

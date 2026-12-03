@@ -63,7 +63,7 @@ public class TestRedFarDoubleShot extends BioBuzzAutos{
         return new SequentialCommandGroup(
                 drive.followPathCmd(readyShoot()),
                 harvester.harvDownCmd(),
-                waitCmd(2000), // Might as well wait a little
+                jiggler.getJiggle(),
                 shooter.startFloatCmd(),
                 waitForTagsCmd(8000),
                 new IfCommand(this::getTagSeen,

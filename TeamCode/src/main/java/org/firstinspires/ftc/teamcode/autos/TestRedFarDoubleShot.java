@@ -55,7 +55,7 @@ public class TestRedFarDoubleShot extends BioBuzzAutos{
     public void initialize() {
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleSides(robot);
+        jiggler = new JiggleSides(poseFactory, robot);
     }
 
     @Override

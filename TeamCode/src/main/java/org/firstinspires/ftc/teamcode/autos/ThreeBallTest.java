@@ -21,10 +21,10 @@ public class ThreeBallTest extends BioBuzzAutos
     private final Pose shoot = poseFactory.of(32, 122, 130);
 
     public Path goToShoot() {
-        return Paths.line(start, shoot);
+        return Paths.line(start, shoot).linear(start,shoot);
     }
     public Path park() {
-        return Paths.line(shoot, start);
+        return Paths.line(shoot, start).linear(shoot,start);
     }
 
 

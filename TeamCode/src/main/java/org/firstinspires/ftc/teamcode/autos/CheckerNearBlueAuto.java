@@ -66,10 +66,7 @@ public class CheckerNearBlueAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleFace(robot);
     }
-        public JiggleFace jiggler;
-
 
     public double defaultDistance = 0;
 
@@ -86,8 +83,7 @@ public class CheckerNearBlueAuto extends BioBuzzAutos
                                         startHarvestingCmd(),
                                         waitCmd(200),
                                         drive.followPathCmd(harvest(),3000),
-                                        jiggler.getJiggleFace(),
-//                                        waitCmd(2000),
+                                        waitCmd(2000),
                                         drive.followPathCmd(check()),
                                         shootSequenceCmd(defaultDistance),
                                         stopHarvestingCmd(),

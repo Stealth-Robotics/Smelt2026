@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.firstinspires.ftc.teamcode.autos.BioBuzzAutos.FIELD_CENTER;
 
 import com.arcrobotics.ftclib.command.Command;
+import com.arcrobotics.ftclib.command.Robot;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.api.Paths;
@@ -17,12 +18,9 @@ import org.stealthrobotics.library.Alliance;
 // main/orig jiggle code, oriented for near red auto
 public class JiggleSides {
     RobotSystem robot;
-    public JiggleSides(RobotSystem robot) {
+    public JiggleSides(PoseFactory factory, RobotSystem robot) {
         this.robot = robot;
-        poseFactory = Alliance.isBlue() ?
-                PoseFactory.degrees()
-                        .rotateAround(FIELD_CENTER,180) :
-                PoseFactory.degrees();
+        poseFactory = factory;
         start = poseFactory.of(12, 47, 180);
         jiggle1 = poseFactory.of(13, 47, 180);
 

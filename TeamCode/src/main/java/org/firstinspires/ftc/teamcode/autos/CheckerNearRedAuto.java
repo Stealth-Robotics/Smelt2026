@@ -74,7 +74,7 @@ public class CheckerNearRedAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleSides(robot);
+        jiggler = new JiggleSides(poseFactory, robot);
     }
 
     public JiggleSides jiggler;

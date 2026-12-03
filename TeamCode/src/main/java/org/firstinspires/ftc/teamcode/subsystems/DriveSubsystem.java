@@ -517,5 +517,4 @@ public class DriveSubsystem extends StealthSubsystem
     private void resetHeading() {
         follower.setHeading(Alliance.isBlue() ? FieldConstants.ROBOT_BLUE_HEADING : FieldConstants.ROBOT_RED_HEADING);
     }
-
 }

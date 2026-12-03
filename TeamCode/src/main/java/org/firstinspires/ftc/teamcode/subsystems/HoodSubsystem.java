@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import androidx.annotation.NonNull;
+
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.util.InterpLUT;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -7,6 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.tools.Trajectories;
 import org.stealthrobotics.library.StealthSubsystem;
+import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 public class HoodSubsystem extends StealthSubsystem {
     private final Servo hoodServo;
@@ -36,6 +39,14 @@ public class HoodSubsystem extends StealthSubsystem {
         hoodServo = map.get(Servo.class, "hoodServo");
         hoodServo.setPosition(DEFAULT_POSITION);
         rangeToHoodAngle= Trajectories.createHoodTable();
+    }
+    @Override
+
+    public void periodic()
+    {
+        if (angleOverride != 0) {
+            StealthOpMode.telemetry.addData("Manual Angle Hood", "%.2f", angleOverride);
+        }
     }
 
     /**
@@ -104,7 +115,6 @@ public class HoodSubsystem extends StealthSubsystem {
 
         return runOnce(() ->angleOverride = 0);
     }
-
     public double getAngleOverride() {
         return angleOverride;
     }

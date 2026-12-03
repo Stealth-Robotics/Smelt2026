@@ -41,6 +41,7 @@ public class StealthOp extends StealthOpMode {
         telemetry.addData("Camera Pipeline", robot.getCamera().getCurrentPipeline());
         telemetry.addData("Stored Pose Valid", PoseTracker.isPoseValid());
         telemetry.addData("Current Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
+
     }
 
 }

@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
-// same as jiggle sides, the x & y values are just oriented for blue audience
+// same as jiggle sides, the x & y values are just oriented for the near blue auto
 public class JiggleFace {
 
     RobotSystem robot;

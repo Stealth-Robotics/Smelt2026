@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
-// main/orig jiggle code, oriented for red audience
+// main/orig jiggle code, oriented for near red auto
 public class JiggleSides {
     RobotSystem robot;
     public JiggleSides(RobotSystem robot) {

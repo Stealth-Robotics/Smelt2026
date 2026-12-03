@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
+// main/orig jiggle code, oriented for red audience
 public class JiggleSides {
     RobotSystem robot;
     public JiggleSides(RobotSystem robot) {
@@ -47,8 +48,6 @@ public class JiggleSides {
                 drive.followPathCmd(jiggle2(), 500, false),
                 new WaitCommand(500)
         );
-
-
 
     }
 }

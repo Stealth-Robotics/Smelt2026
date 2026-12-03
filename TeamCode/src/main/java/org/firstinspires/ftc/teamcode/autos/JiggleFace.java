@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static org.firstinspires.ftc.teamcode.autos.BioBuzzAutos.FIELD_CENTER;
+
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -10,15 +12,22 @@ import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
+import org.stealthrobotics.library.Alliance;
 
+// same as jiggle sides, the x & y values are just oriented for blue audience
 public class JiggleFace {
 
     RobotSystem robot;
 
-    public JiggleFace(PoseFactory poseFactory, RobotSystem robot) {
-        this.poseFactory = poseFactory;
-        start = poseFactory.of(47, 12, 180);
-        jiggle1 = poseFactory.of(47, 13, 180);
+    public JiggleFace(RobotSystem robot)
+    {
+        this.robot = robot;
+        poseFactory = Alliance.isBlue() ?
+                PoseFactory.degrees()
+                        .rotateAround(FIELD_CENTER, 180) :
+                PoseFactory.degrees();
+        start = poseFactory.of(46.8796, 129.5, 90);
+        jiggle1 = poseFactory.of(46.8796, 130.5, 90);
     }
 
     private final PoseFactory poseFactory;

@@ -14,20 +14,18 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
-// same as jiggle sides, the x & y values are just oriented for the near blue auto
+// same as jiggle sides, the x & y values are just oriented for the FAR blue auto
 public class JiggleFace {
-
     RobotSystem robot;
-
-    public JiggleFace(RobotSystem robot)
+    public JiggleFace(PoseFactory poseFactory, RobotSystem robot)
     {
         this.robot = robot;
-        poseFactory = Alliance.isBlue() ?
+        this.poseFactory = Alliance.isBlue() ?
                 PoseFactory.degrees()
                         .rotateAround(FIELD_CENTER, 180) :
                 PoseFactory.degrees();
-        start = poseFactory.of(46.8796, 129.5, 90);
-        jiggle1 = poseFactory.of(46.8796, 130.5, 90);
+        start = this.poseFactory.of(46.8796, 129.5, 90);
+        jiggle1 = this.poseFactory.of(46.8796, 130.5, 90);
     }
 
     private final PoseFactory poseFactory;

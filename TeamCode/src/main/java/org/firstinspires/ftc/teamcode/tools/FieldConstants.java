@@ -17,9 +17,9 @@ public class FieldConstants {
     public static final double ROBOT_RED_HEADING = Math.toRadians(0);
 
     // Rests to the Scoring table side Blue wall intake facing away from driver
-    public static final Pose BLUE_SCORE_POSE = new Pose(
+    public static final Pose BLUE_HIVE_RESET = new Pose(
             FieldConstants.FIELD_X_CENTER + 35,
-            FieldConstants.FIELD_Y_MAX,
+            FieldConstants.FIELD_Y_CENTER,
             FieldConstants.ROBOT_BLUE_HEADING);
 
     // Rests to the Audience side Blue wall intake facing away from driver
@@ -35,7 +35,7 @@ public class FieldConstants {
             FieldConstants.ROBOT_RED_HEADING);
 
     // Resets to the scoring table side red wall
-    public static final Pose RED_SCORE_POSE = new Pose(
+    public static final Pose RED_HIVE_RESET = new Pose(
             FieldConstants.FIELD_X_CENTER - 35,
                     FieldConstants.FIELD_Y_CENTER,
             FieldConstants.ROBOT_RED_HEADING);

@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_AUDIENCE_POSE;
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_SCORE_POSE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_HIVE_RESET;
 import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_AUDIENCE_POSE;
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_SCORE_POSE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_HIVE_RESET;
 
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -505,7 +505,9 @@ public class DriveSubsystem extends StealthSubsystem
      * @param audience true for audience otherwise false
      */
     private void resetPosition(boolean audience) {
-        Pose pose = audience ? (Alliance.isBlue() ? BLUE_AUDIENCE_POSE : RED_AUDIENCE_POSE) : (Alliance.isBlue() ? BLUE_SCORE_POSE : RED_SCORE_POSE);
+        Pose pose = audience ? (Alliance.isBlue() ?
+                BLUE_AUDIENCE_POSE : RED_AUDIENCE_POSE) :
+                (Alliance.isBlue() ? BLUE_HIVE_RESET : RED_HIVE_RESET);
         follower.setPose(pose);
     }
 

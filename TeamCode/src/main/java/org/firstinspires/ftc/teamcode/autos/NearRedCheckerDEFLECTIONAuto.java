@@ -20,7 +20,7 @@ public class NearRedCheckerDEFLECTIONAuto extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.8844, 8.2077, 270);
+    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_Y, 270);
     private final Pose moveUp = poseFactory.of(56.31, 12.06, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 155.9755);
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);
@@ -70,7 +70,10 @@ public class NearRedCheckerDEFLECTIONAuto extends BioBuzzAutos
     {
         super.initialize();
         follower.setPose(start);
+        jiggler = new JiggleSides(poseFactory, robot);
     }
+
+    public JiggleSides jiggler;
 
     @Override
     public Command getAutoCommand() {
@@ -79,8 +82,8 @@ public class NearRedCheckerDEFLECTIONAuto extends BioBuzzAutos
                 drive.followPathCmd(moveUp()),
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
-                drive.followPathCmd(harvest(),3000),
-                waitCmd(1500), //2000
+                drive.followPathCmd(harvest(),2000),
+                jiggler.getJiggle(),
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),
                 intake.stopAutoIntakeCommand(),

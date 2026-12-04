@@ -8,11 +8,9 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
-import org.firstinspires.ftc.teamcode.tools.Targets;
 import org.stealthrobotics.library.commands.IfCommand;
 
 @Autonomous(name = "Checker Near Red Han Solo Auto", group = "RED")
@@ -20,7 +18,7 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.9, FieldConstants.ROBOT_CENTER_Y, 270);
+    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_Y, 270);
     private final Pose moveUp = poseFactory.of(56.31, 12.06, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 155.9755);
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);
@@ -88,7 +86,11 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
     {
         super.initialize();
         follower.setPose(start);
+        jigglerSide = new JiggleSides(poseFactory, robot);
+        jigglerFace = new JiggleFace(poseFactory, robot);
     }
+    public JiggleSides jigglerSide;
+    public JiggleFace jigglerFace;
 
     @Override
     public Command getAutoCommand() {
@@ -98,7 +100,8 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
                 drive.followPathCmd(harvest(),3000),
-                waitCmd(2000),
+//                waitCmd(2000),
+                jigglerSide.getJiggle(),
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),
                 intake.stopAutoIntakeCommand(),
@@ -112,33 +115,24 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
                                 (
                                         shootSequenceCmd(), //57
                                         drive.followPathCmd(aimOtherSide()),
-                                        waitCmd(500),
                                         harvester.harvDownCmd(),
-                                        drive.followPathCmd(preHarvestToo()),
-                                        intake.startAutoIntakeCommand(),
-                                        drive.followPathCmd(harvestToo(), 3000),
-                                        drive.followPathCmd(postHarvestToo()),
-                                        harvester.harvUpCmd(),
-                                        shootSequenceCmd(),
-                                        drive.followPathCmd(parkIt())
+                                        waitCmd(200)
                                 ),
                         // FALSE NO TAGS SEEN GO AND SHOOT OTHER SIDE
                         new SequentialCommandGroup
                                 (
                                         drive.followPathCmd(aimOtherSide()),
                                         harvester.harvDownCmd(),
-                                        shootSequenceCmd(),
-                                        drive.followPathCmd(preHarvestToo()),
-                                        intake.startAutoIntakeCommand(),
-                                        drive.followPathCmd(harvestToo(), 2000),
-                                        waitCmd(1500),
-                                        drive.followPathCmd(postHarvestToo()),
-                                        harvester.harvUpCmd(),
-                                        shootSequenceCmd(),
-                                        drive.followPathCmd(parkIt())
+                                        shootSequenceCmd()
                                 )
                 ),
-
+                drive.followPathCmd(preHarvestToo()),
+                intake.startAutoIntakeCommand(),
+                drive.followPathCmd(harvestToo(), 2000),
+                jigglerFace.get(),
+                drive.followPathCmd(postHarvestToo()),
+                harvester.harvUpCmd(),
+                shootSequenceCmd(),
                 drive.followPathCmd(parkIt())
         );
     }

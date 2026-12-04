@@ -86,7 +86,7 @@ public class CheckerFarBlueAuto extends BioBuzzAutos
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
                 drive.followPathCmd(harvest(),3000),
-                jiggler.getJiggleFace(),
+                jiggler.get(),
 //                waitCmd(2000),
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),

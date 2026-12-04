@@ -68,9 +68,12 @@ public class CheckerFarRedAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
+        jiggler = new JiggleFace(poseFactory, robot);
     }
 
     public double defaultDistance = 0;
+
+    public JiggleFace jiggler;
 
     @Override
     public Command getAutoCommand() {
@@ -85,7 +88,8 @@ public class CheckerFarRedAuto extends BioBuzzAutos
                                         shootSequenceCmd(defaultDistance),
                                         startHarvestingCmd(),
                                         drive.followPathCmd(harvest(),3000),
-                                        waitCmd(2000),
+//                                        waitCmd(2000),
+                                        jiggler.get(),
                                         drive.followPathCmd(check()),
                                         shootSequenceCmd(defaultDistance),
                                         stopHarvestingCmd(),

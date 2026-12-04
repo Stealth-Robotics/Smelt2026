@@ -15,7 +15,10 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
-// main/orig jiggle code, oriented for near red auto
+/*
+main/orig jiggle code, oriented for the near red & far blue auto
+however, the HanSolos need both.
+ */
 public class JiggleSides {
     RobotSystem robot;
     public JiggleSides(PoseFactory factory, RobotSystem robot) {
@@ -41,10 +44,10 @@ public class JiggleSides {
     public Command getJiggle() {
         DriveSubsystem drive = robot.getDrive();
         return new SequentialCommandGroup(
-                new WaitCommand(500),
+                new WaitCommand(750),
                 drive.followPathCmd(jiggle1(), 500, false),
                 drive.followPathCmd(jiggle2(), 500, false),
-                new WaitCommand(500)
+                new WaitCommand(750)
         );
 
     }

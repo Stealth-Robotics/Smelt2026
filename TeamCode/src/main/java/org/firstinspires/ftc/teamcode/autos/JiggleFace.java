@@ -14,7 +14,10 @@ import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.stealthrobotics.library.Alliance;
 
-// same as jiggle sides, the x & y values are just oriented for the FAR blue auto
+/*
+same as jiggle sides, the x & y values are just oriented for the near blue & far red auto.
+however, the HanSolos need both.
+ */
 public class JiggleFace {
     RobotSystem robot;
     public JiggleFace(PoseFactory poseFactory, RobotSystem robot)
@@ -40,13 +43,13 @@ public class JiggleFace {
         return Paths.line(jiggle1, start).linear(jiggle1, start);
     }
 
-    public Command getJiggleFace() {
+    public Command get() {
         DriveSubsystem drive = robot.getDrive();
         return new SequentialCommandGroup(
-                new WaitCommand(500),
+                new WaitCommand(750),
                 drive.followPathCmd(jiggle1(), 500, false),
                 drive.followPathCmd(jiggle2(), 500, false),
-                new WaitCommand(500)
+                new WaitCommand(750)
         );
 
 

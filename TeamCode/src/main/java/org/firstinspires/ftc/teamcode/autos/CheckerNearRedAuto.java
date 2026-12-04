@@ -86,7 +86,7 @@ public class CheckerNearRedAuto extends BioBuzzAutos
                 drive.followPathCmd(moveUp()),
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
-                drive.followPathCmd(harvest(),3000),
+                drive.followPathCmd(harvest(),2000),
                 jiggler.getJiggle(),
 //                waitCmd(1500), //2000
                 drive.followPathCmd(postHarvest()),

@@ -99,15 +99,14 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
                 drive.followPathCmd(moveUp()),
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
-                drive.followPathCmd(harvest(),3000),
-//                waitCmd(2000),
+                drive.followPathCmd(harvest(),2000),
                 jigglerSide.getJiggle(),
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),
                 intake.stopAutoIntakeCommand(),
                 drive.followPathCmd(goShootToo()),
                 drive.followPathCmd(checkTagAim()),
-                waitForTagsCmd(500),
+                waitForTagsCmd(200),
 
                 new IfCommand(this::getTagSeen,
                         // Tags Seen == TRUE
@@ -116,7 +115,7 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
                                         shootSequenceCmd(), //57
                                         drive.followPathCmd(aimOtherSide()),
                                         harvester.harvDownCmd(),
-                                        waitCmd(200)
+                                        waitCmd(100)
                                 ),
                         // FALSE NO TAGS SEEN GO AND SHOOT OTHER SIDE
                         new SequentialCommandGroup

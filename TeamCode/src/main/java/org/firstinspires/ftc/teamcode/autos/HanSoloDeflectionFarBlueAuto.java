@@ -36,7 +36,7 @@ public class HanSoloDeflectionFarBlueAuto extends BioBuzzAutos
     private final Pose harvestToo = poseFactory.of(46.7504, 129.5, 90);
     private final Pose postHarvestTooStart = poseFactory.of(46.7504, 125.2921, 90);
     private final Pose postHarvestToo = poseFactory.of(40.38, 122.18, 125);
-    private final Pose parkIt = poseFactory.of(11.6124, 121.9751, -179.592);
+    private final Pose parkIt = poseFactory.of(12.6124, 123.9751, -179.592);
 
     public Path moveUp() {
         return Paths.line(start, moveUp).linear(start, moveUp);

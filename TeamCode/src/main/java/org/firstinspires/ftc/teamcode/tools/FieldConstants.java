@@ -10,8 +10,8 @@ public class FieldConstants {
 
     public static final double FIELD_Y_CENTER = FIELD_Y_MAX / 2;
 
-    public static final double ROBOT_CENTER_Y = 17.76 / 2;
-    public static final double ROBOT_CENTER_X = 17.99 / 2;
+    public static final double ROBOT_CENTER_WIDTH = 16.99 / 2;
+    public static final double ROBOT_CENTER_HEIGHT = 17.99 / 2;
 
     public static final double ROBOT_BLUE_HEADING = Math.toRadians(180);
     public static final double ROBOT_RED_HEADING = Math.toRadians(0);
@@ -24,14 +24,14 @@ public class FieldConstants {
 
     // Rests to the Audience side Blue wall intake facing away from driver
     public static final Pose BLUE_AUDIENCE_POSE = new Pose(
-            FieldConstants.FIELD_X_MAX - FieldConstants.ROBOT_CENTER_X,
-            FieldConstants.ROBOT_CENTER_Y,
+            FieldConstants.FIELD_X_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
+            FieldConstants.ROBOT_CENTER_WIDTH,
             FieldConstants.ROBOT_BLUE_HEADING);
 
     // Resets to the Audience side Red wall intake facing away from driver
     public static final Pose RED_AUDIENCE_POSE = new Pose(
-            FieldConstants.ROBOT_CENTER_X,
-            FieldConstants.ROBOT_CENTER_Y,
+            FieldConstants.ROBOT_CENTER_HEIGHT,
+            FieldConstants.ROBOT_CENTER_WIDTH,
             FieldConstants.ROBOT_RED_HEADING);
 
     // Resets to the scoring table side red wall

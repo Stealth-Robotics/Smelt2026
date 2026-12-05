@@ -18,7 +18,7 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_Y, 270);
+    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_HEIGHT, 270);
     private final Pose moveUp = poseFactory.of(56.31, 12.06, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 155.9755);
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);
@@ -86,8 +86,8 @@ public class CheckerNearRedHanSoloAuto extends BioBuzzAutos
     {
         super.initialize();
         follower.setPose(start);
-        jigglerSide = new JiggleSides(poseFactory, robot);
-        jigglerFace = new JiggleFace(poseFactory, robot);
+        jigglerSide = new JiggleSides(robot);
+        jigglerFace = new JiggleFace(robot);
     }
     public JiggleSides jigglerSide;
     public JiggleFace jigglerFace;

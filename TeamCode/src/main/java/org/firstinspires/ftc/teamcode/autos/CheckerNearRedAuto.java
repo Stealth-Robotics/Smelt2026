@@ -12,7 +12,6 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
-import org.firstinspires.ftc.teamcode.tools.Targets;
 import org.stealthrobotics.library.commands.IfCommand;
 
 @Autonomous(name = "Checker Near Red Auto", group = "RED")
@@ -20,7 +19,7 @@ public class CheckerNearRedAuto extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_Y, 270);
+    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_HEIGHT, 270);
     private final Pose moveUp = poseFactory.of(56.838, 12.3968, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 86.73);
     private final Pose alignFlowerControl1 = poseFactory.of(28.318, 24.1395, 0);
@@ -74,7 +73,7 @@ public class CheckerNearRedAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleSides(poseFactory, robot);
+        jiggler = new JiggleSides(robot);
     }
 
     public JiggleSides jiggler;

@@ -16,7 +16,9 @@ public class FarRedShootAndPark extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(30.75, FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_X, 90);
+    private final Pose start = poseFactory.of(
+            30.75,
+            FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT, 90);
     private final Pose moveToShoot = poseFactory.of(30.8, 128.2, 120);
     private final Pose parkFar = poseFactory.of(13.75, 124.75, 11.4391);
 

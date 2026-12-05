@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.autos;
 
-import static org.firstinspires.ftc.teamcode.autos.BioBuzzAutos.FIELD_CENTER;
-
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.pedropathing.api.Paths;
@@ -21,7 +19,7 @@ public class NearBlueShootAndPark extends BioBuzzAutos{
 
     private final Pose start = poseFactory.of(
                     30.75,
-                    FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_X, 90);
+                    FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT, 90);
 
     private final Pose moveToShoot = poseFactory.of(30.8, 128.2, 120);
     private final Pose parkFar = poseFactory.of(13.75, 124.75, 11.4391);

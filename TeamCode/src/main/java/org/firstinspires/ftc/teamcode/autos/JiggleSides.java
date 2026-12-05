@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.firstinspires.ftc.teamcode.autos.BioBuzzAutos.FIELD_CENTER;
 
 import com.arcrobotics.ftclib.command.Command;
-import com.arcrobotics.ftclib.command.Robot;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.api.Paths;
@@ -21,13 +20,17 @@ however, the HanSolos need both.
  */
 public class JiggleSides {
     RobotSystem robot;
-    public JiggleSides(PoseFactory factory, RobotSystem robot) {
+    public JiggleSides(RobotSystem robot) {
         this.robot = robot;
-        poseFactory = factory;
+        this.poseFactory = Alliance.isBlue() ?
+                PoseFactory.degrees()
+                        .rotateAround(FIELD_CENTER, 180) :
+                PoseFactory.degrees();
+
         start = poseFactory.of(12, 47, 180);
         jiggle1 = poseFactory.of(13, 47, 180);
-
     }
+
     private final PoseFactory poseFactory;
     private final Pose start;
     private final Pose jiggle1;

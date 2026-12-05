@@ -10,6 +10,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.tools.FieldConstants;
 import org.stealthrobotics.library.commands.IfCommand;
 
 @Autonomous(name = "Checker Far Red Auto", group = "RED")
@@ -17,7 +18,10 @@ public class CheckerFarRedAuto extends BioBuzzAutos
 {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(61.2425, 133.2425, 90);
+    private final Pose start = poseFactory.of(
+            61.2425,
+            FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
+            90);
     private final Pose goShoot = poseFactory.of(46.75, 119, 110);
     private final Pose goShootControl1 = poseFactory.of(62.406, 123.6543, 0);
     private final Pose harvest = poseFactory.of(46.8796, 129.5, 90);
@@ -68,7 +72,7 @@ public class CheckerFarRedAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleFace(poseFactory, robot);
+        jiggler = new JiggleFace(robot);
     }
 
     public double defaultDistance = 0;

@@ -8,11 +8,9 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
-import org.firstinspires.ftc.teamcode.tools.Targets;
 import org.stealthrobotics.library.commands.IfCommand;
 
 @Autonomous(name = "Far Blue Checker DEFLECTION Auto", group = "RED")
@@ -21,7 +19,7 @@ public class FarBlueCheckerDEFLECTIONAuto extends BioBuzzAutos
     private final PoseFactory poseFactory = PoseFactory.degrees()
             .rotateAround(FIELD_CENTER,180);
 
-    private final Pose start = poseFactory.of(56.8844, 8.2077, 270);
+    private final Pose start = poseFactory.of(56.88, FieldConstants.ROBOT_CENTER_HEIGHT, 270);
     private final Pose moveUp = poseFactory.of(56.31, 12.06, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 155.9755);
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);

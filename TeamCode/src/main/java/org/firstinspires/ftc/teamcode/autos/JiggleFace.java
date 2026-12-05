@@ -20,7 +20,7 @@ however, the HanSolos need both.
  */
 public class JiggleFace {
     RobotSystem robot;
-    public JiggleFace(PoseFactory poseFactory, RobotSystem robot)
+    public JiggleFace(RobotSystem robot)
     {
         this.robot = robot;
         this.poseFactory = Alliance.isBlue() ?

@@ -18,7 +18,7 @@ public class CheckerFarBlueAuto extends BioBuzzAutos
     private final PoseFactory poseFactory = PoseFactory.degrees()
             .rotateAround(FIELD_CENTER,180);
 
-    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_Y, 270);
+    private final Pose start = poseFactory.of(56.8844, FieldConstants.ROBOT_CENTER_HEIGHT, 270);
     private final Pose moveUp = poseFactory.of(56.838, 12.3968, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 86.73);
     private final Pose alignFlowerControl1 = poseFactory.of(28.318, 24.1395, 0);
@@ -72,7 +72,7 @@ public class CheckerFarBlueAuto extends BioBuzzAutos
     public void initialize(){
         super.initialize();
         follower.setPose(start);
-        jiggler = new JiggleFace (poseFactory, robot);
+        jiggler = new JiggleFace (robot);
     }
 
     public JiggleFace jiggler;

@@ -25,7 +25,7 @@ public class FarBlueCheckerDEFLECTIONAuto extends BioBuzzAutos
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);
     private final Pose harvest = poseFactory.of(12, 47, 180);
     private final Pose postHarvest = poseFactory.of(18, 47, 180);
-    private final Pose goShootToo = poseFactory.of(53.31, 10.3272, 133.9154);
+    private final Pose goShootToo = poseFactory.of(53.31, 12.33, 133.9154);
     private final Pose checkTagAim = poseFactory.of(53.31, 15.0612, -90);
     private final Pose aimOtherSideStart = poseFactory.of(53.31, 15.0612, 90);
     private final Pose aimOtherSide = poseFactory.of(40.3475, 122.18, 122.5);

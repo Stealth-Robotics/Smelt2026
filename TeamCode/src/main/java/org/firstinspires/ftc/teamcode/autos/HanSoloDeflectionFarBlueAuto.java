@@ -129,7 +129,7 @@ public class HanSoloDeflectionFarBlueAuto extends BioBuzzAutos
                 ),
                 drive.followPathCmd(preHarvestToo()),
                 intake.startAutoIntakeCommand(),
-                drive.followPathCmd(harvestToo(), 2000),
+                drive.followPathCmd(harvestToo(), 1500),
                 jigglerFace.get(),
                 drive.followPathCmd(postHarvestToo()),
                 harvester.harvUpCmd(),

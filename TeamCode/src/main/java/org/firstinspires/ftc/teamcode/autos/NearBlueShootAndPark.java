@@ -58,7 +58,7 @@ public class NearBlueShootAndPark extends BioBuzzAutos{
                                 shootSequenceCmd())
                 ),
                 // else
-                drive.followPathCmd(parkNear())
+                drive.followPathCmd(parkFar())
         );
     }
 }

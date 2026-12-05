@@ -19,7 +19,8 @@ public class FarBlueCheckerDEFLECTIONAuto extends BioBuzzAutos
     private final PoseFactory poseFactory = PoseFactory.degrees()
             .rotateAround(FIELD_CENTER,180);
 
-    private final Pose start = poseFactory.of(56.88, FieldConstants.ROBOT_CENTER_HEIGHT, 270);
+    private final Pose start = poseFactory.of(56.88,
+            FieldConstants.ROBOT_CENTER_HEIGHT, 270);
     private final Pose moveUp = poseFactory.of(56.31, 12.06, 270);
     private final Pose alignFlower = poseFactory.of(29.6241, 47, 155.9755);
     private final Pose alignFlowerControl1 = poseFactory.of(42.2343, 41.3791, 0);
@@ -69,7 +70,10 @@ public class FarBlueCheckerDEFLECTIONAuto extends BioBuzzAutos
     {
         super.initialize();
         follower.setPose(start);
+        jiggler = new JiggleSides(robot);
     }
+
+    public JiggleSides jiggler;
 
     @Override
     public Command getAutoCommand() {
@@ -78,8 +82,8 @@ public class FarBlueCheckerDEFLECTIONAuto extends BioBuzzAutos
                 drive.followPathCmd(moveUp()),
                 drive.followPathCmd(alignFlower()),
                 startHarvestingCmd(),
-                drive.followPathCmd(harvest(),3000),
-                waitCmd(1500), //2000
+                drive.followPathCmd(harvest(),2000),
+                jiggler.getJiggle(),
                 drive.followPathCmd(postHarvest()),
                 stopHarvestingCmd(),
                 intake.stopAutoIntakeCommand(),

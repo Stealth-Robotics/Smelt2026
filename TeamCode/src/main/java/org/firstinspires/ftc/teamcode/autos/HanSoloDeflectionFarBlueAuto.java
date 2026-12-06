@@ -36,7 +36,11 @@ public class HanSoloDeflectionFarBlueAuto extends BioBuzzAutos
     private final Pose harvestToo = poseFactory.of(46.7504, 129.5, 90);
     private final Pose postHarvestTooStart = poseFactory.of(46.7504, 125.2921, 90);
     private final Pose postHarvestToo = poseFactory.of(40.38, 122.18, 125);
-    private final Pose parkIt = poseFactory.of(12.6124, 123.9751, -179.592);
+    //private final Pose parkIt = poseFactory.of(13.6124, 123.9751, -179.592);
+
+    private final Pose parkIt = poseFactory.of(14.94, 94.77, -163.65);
+
+    private final Pose parkItControl1 = poseFactory.of(30.47, 99.32, 0);
 
     public Path moveUp() {
         return Paths.line(start, moveUp).linear(start, moveUp);
@@ -79,7 +83,7 @@ public class HanSoloDeflectionFarBlueAuto extends BioBuzzAutos
     }
 
     public Path parkIt() {
-        return Paths.line(postHarvestToo, parkIt).tangent();
+        return Paths.curve(postHarvestToo, parkItControl1,parkIt).tangent();
     }
 
     @Override

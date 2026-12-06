@@ -14,11 +14,12 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 public class ParkOnlyAahnaRedTheory extends BioBuzzAutos {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(8.2208, 78.1374, 90);
-    private final Pose parkItBruh = poseFactory.of(8.2, 96, 180);
+    private final Pose start = poseFactory.of(8.0166, 81.5065, 180);
+    private final Pose parkItBruh = poseFactory.of(10.3439, 121.421, 180);
+    private final Pose parkItBruhControl1 = poseFactory.of(24.3862, 110.31, 0);
 
     public Path parkItBruh() {
-        return Paths.line(start, parkItBruh).linear(start, parkItBruh);
+        return Paths.curve(start, parkItBruhControl1, parkItBruh).linear(start, parkItBruh);
     }
 
     @Override

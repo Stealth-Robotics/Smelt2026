@@ -122,6 +122,9 @@ public class RobotSystem extends StealthSubsystem {
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(shooter.toggleShotOverride());
 
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON)
+                        .whenPressed(shooter.toggleVelocityStop());
+
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
                 shooter.getHood().adjustAngleOverride(.01));
 

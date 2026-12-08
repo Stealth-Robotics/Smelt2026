@@ -64,7 +64,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     /** RPM tolerance for considering the target reached. */
     private static final double VELOCITY_TOLERANCE_LOW = -10;
 
-    private static final double VELOCITY_TOLERANCE_STOP = 100;
+    private static final double VELOCITY_TOLERANCE_STOP = 125;
 
     /** Maximum allowable RPM. */
     public static final double MAX_RPM = 5400;
@@ -129,8 +129,9 @@ public class ShooterSubsystem extends StealthSubsystem {
     // Allows for autonomous shooting overrides the distance calculation
     private double customDistance = DEFAULT_SHOOT_DISTANCE;
 
-    private  boolean useCustomDistance = false;
+    private boolean useCustomDistance = false;
     private boolean useShotOverride = false;
+    private boolean stopVelocityTolerance = false;
 
     /**
      * Constructs a new DmShooterSubsystem.
@@ -692,6 +693,10 @@ public class ShooterSubsystem extends StealthSubsystem {
 
     public Command toggleShotOverride() {
         return runOnce(()-> useShotOverride = !useShotOverride);
+    }
+
+    public Command toggleVelocityStop() {
+        return runOnce(()-> stopVelocityTolerance = !stopVelocityTolerance);
     }
 
     public void setUnjam(boolean run) {

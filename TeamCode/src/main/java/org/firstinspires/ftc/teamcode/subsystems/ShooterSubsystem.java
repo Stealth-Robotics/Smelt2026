@@ -211,7 +211,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         }
 
         telemetry.addData("Shoot Override", useShotOverride);
-        telemetry.addData("Toggle Velocity Stop", toggleVelocityStop());
+        telemetry.addData("Toggle Velocity Stop", stopVelocityTolerance);
     }
 
     /**

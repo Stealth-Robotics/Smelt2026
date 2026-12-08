@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.tools;
 
 import com.arcrobotics.ftclib.util.InterpLUT;
 
-import org.firstinspires.ftc.teamcode.subsystems.DmShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.HoodSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 
 public class Trajectories {
 
@@ -39,23 +39,24 @@ public class Trajectories {
      * @return The shooter table
      */
     public static InterpLUT createShooterTable() {
-        final double MIN_DISTANCE = DmShooterSubsystem.MIN_DISTANCE;
-        final double MAX_DISTANCE = DmShooterSubsystem.MAX_DISTANCE;
+        final double MIN_DISTANCE = ShooterSubsystem.MIN_DISTANCE;
+        final double MAX_DISTANCE = ShooterSubsystem.MAX_DISTANCE;
+        final double RPM_OFFSET = 0;
         InterpLUT rangeToRpm = new InterpLUT();
-        rangeToRpm.add(MIN_DISTANCE - 0.1, 2925);
-        rangeToRpm.add(40.0, 2965);
-        rangeToRpm.add(45.0, 3000);
-        rangeToRpm.add(50.0, 3134);
-        rangeToRpm.add(55.0, 3110);
-        rangeToRpm.add(56.60, 3124);
-        rangeToRpm.add(60.0, 3095);
-        rangeToRpm.add(65.0, 3153);
-        rangeToRpm.add(70.0, 3212);
-        rangeToRpm.add(75.0, 3315);
-        rangeToRpm.add(80.73, 3411);
-        rangeToRpm.add(85.72, 3539);
-        rangeToRpm.add(92.0, 3615);
-        rangeToRpm.add(MAX_DISTANCE + 0.1, 3675);
+        rangeToRpm.add(MIN_DISTANCE - 0.1, 2925 + RPM_OFFSET);
+        rangeToRpm.add(40.0, 2965 + RPM_OFFSET);
+        rangeToRpm.add(45.0, 3000 + RPM_OFFSET);
+        rangeToRpm.add(50.0, 3134 + RPM_OFFSET);
+        rangeToRpm.add(55.0, 3110 + RPM_OFFSET);
+        rangeToRpm.add(56.60, 3124 + RPM_OFFSET);
+        rangeToRpm.add(60.0, 3095 + RPM_OFFSET);
+        rangeToRpm.add(65.0, 3153 + RPM_OFFSET);
+        rangeToRpm.add(70.0, 3212 + RPM_OFFSET);
+        rangeToRpm.add(75.0, 3315 + RPM_OFFSET);
+        rangeToRpm.add(80.73, 3411 + RPM_OFFSET);
+        rangeToRpm.add(85.72, 3539 + RPM_OFFSET);
+        rangeToRpm.add(92.0, 3615 + RPM_OFFSET);
+        rangeToRpm.add(MAX_DISTANCE + 0.1, 3675 + RPM_OFFSET);
         rangeToRpm.createLUT();
         return rangeToRpm;
     }

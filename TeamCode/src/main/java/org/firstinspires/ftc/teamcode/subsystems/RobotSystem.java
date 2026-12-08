@@ -119,8 +119,8 @@ public class RobotSystem extends StealthSubsystem {
     public void configOperatorBindings() {
         // --- Operator Controls ---
 
-//        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-//                .whenPressed(this::togglePositionUpdates);
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(shooter.toggleShotOverride());
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
                 shooter.getHood().adjustAngleOverride(.01));

@@ -64,6 +64,8 @@ public class ShooterSubsystem extends StealthSubsystem {
     /** RPM tolerance for considering the target reached. */
     private static final double VELOCITY_TOLERANCE_LOW = -10;
 
+    private static final double VELOCITY_TOLERANCE_STOP = 100;
+
     /** Maximum allowable RPM. */
     public static final double MAX_RPM = 5400;
     /** Minimum allowable RPM (negative for reverse). */
@@ -128,6 +130,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     private double customDistance = DEFAULT_SHOOT_DISTANCE;
 
     private  boolean useCustomDistance = false;
+    private boolean useShotOverride = false;
 
     /**
      * Constructs a new DmShooterSubsystem.
@@ -173,7 +176,7 @@ public class ShooterSubsystem extends StealthSubsystem {
             }
 
             // We've hit target RPM, let them fly
-            if (isShootReady() || shootState == ShootState.SHOOTING) {
+            if (isShootReady()) {
                 shootState = ShootState.SHOOTING;
 
 //                if (drive.isAutoAim()) {
@@ -205,6 +208,8 @@ public class ShooterSubsystem extends StealthSubsystem {
         } else {
             setFloatPower(floatPower);
         }
+
+        telemetry.addData("Shoot Override", useShotOverride);
     }
 
     /**
@@ -324,6 +329,13 @@ public class ShooterSubsystem extends StealthSubsystem {
             return false;
         }
 
+        if (!drive.isTargetValid() && useShotOverride) {
+            return false;
+        }
+
+        if (shootState == ShootState.SHOOTING) {
+            return Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP;
+        }
         double curMs = shootTimer.milliseconds();
 
         // Ready if RPM is within tolerance
@@ -676,6 +688,10 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     public Command stopFloatCmd() {
         return runOnce(()-> setFloatPower(0));
+    }
+
+    public Command toggleShotOverride() {
+        return runOnce(()-> useShotOverride = !useShotOverride);
     }
 
     public void setUnjam(boolean run) {

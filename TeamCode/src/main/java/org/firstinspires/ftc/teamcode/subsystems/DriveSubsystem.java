@@ -44,6 +44,8 @@ public class DriveSubsystem extends StealthSubsystem
     private boolean autoAim = false;
     private boolean isTeleOp = true;
 
+    private static final double SHOOT_TOLERANCE = 15;
+
     private final PIDFController headingController = new PIDFController(
             0.02,
             0.0001,
@@ -110,18 +112,17 @@ public class DriveSubsystem extends StealthSubsystem
         double forwardPow = forward.getAsDouble() * currentPower * invert;
         double strafePow = strafe.getAsDouble() * currentPower * invert;
         double rotatePow = rotate.getAsDouble() * currentPower;
+        double targetAngle = Targets.getAngleErrorToTarget(getPose());
+        LLResult result = camera.getLastResult();
+
+        // Only use camera if we have a good distance
+        if (camera.getValidCamDistance(result) > 0) {
+            lastTxDelta = camera.getAdjustedTx(result);
+        } else {
+            lastTxDelta = targetAngle;
+        }
 
         if (autoAim) {
-            double targetAngle = Targets.getAngleErrorToTarget(getPose());
-            LLResult result = camera.getLastResult();
-
-            // Only use camera if we have a good distance
-            if (camera.getValidCamDistance(result) > 0) {
-                lastTxDelta = camera.getAdjustedTx(result);
-            } else {
-                lastTxDelta = targetAngle;
-            }
-
             rotatePow = getScaledTxOutput(lastTxDelta, AUTO_AIM_TOLERANCE);
         }
 
@@ -310,6 +311,9 @@ public class DriveSubsystem extends StealthSubsystem
         return (Math.abs(lastTxDelta) < AUTO_AIM_TOLERANCE);
     }
 
+    public boolean isTargetValid() {
+        return Math.abs(lastTxDelta) < SHOOT_TOLERANCE;
+    }
     /**
      * Sets the robot to auto aim mode
      * @param autoAim true for auto aim otherwise false

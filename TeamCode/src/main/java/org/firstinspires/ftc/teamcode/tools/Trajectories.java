@@ -41,7 +41,7 @@ public class Trajectories {
     public static InterpLUT createShooterTable() {
         final double MIN_DISTANCE = ShooterSubsystem.MIN_DISTANCE;
         final double MAX_DISTANCE = ShooterSubsystem.MAX_DISTANCE;
-        final double RPM_OFFSET = 0;
+        final double RPM_OFFSET = 20;
         InterpLUT rangeToRpm = new InterpLUT();
         rangeToRpm.add(MIN_DISTANCE - 0.1, 2925 + RPM_OFFSET);
         rangeToRpm.add(40.0, 2965 + RPM_OFFSET);

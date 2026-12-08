@@ -44,7 +44,7 @@ public class DriveSubsystem extends StealthSubsystem
     private boolean autoAim = false;
     private boolean isTeleOp = true;
 
-    private static final double SHOOT_TOLERANCE = 15;
+    private static final double SHOOT_TOLERANCE = 10;
 
     private final PIDFController headingController = new PIDFController(
             0.02,

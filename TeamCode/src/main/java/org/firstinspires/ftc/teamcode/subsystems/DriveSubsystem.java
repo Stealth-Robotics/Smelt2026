@@ -13,6 +13,7 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -312,7 +313,15 @@ public class DriveSubsystem extends StealthSubsystem
     }
 
     public boolean isTargetValid() {
-        return Math.abs(lastTxDelta) < SHOOT_TOLERANCE;
+        final double LATERAL_TOLERANCE = 2;
+        final double OMEGA_MAX = 5;
+        if (Math.abs(lastTxDelta) > SHOOT_TOLERANCE)
+        {
+            return false;
+        }
+        Velocity curVelocity = follower.velocity();
+        return curVelocity.vx < LATERAL_TOLERANCE && curVelocity.vy < LATERAL_TOLERANCE && curVelocity.omega < Math.toRadians(OMEGA_MAX);
+
     }
     /**
      * Sets the robot to auto aim mode

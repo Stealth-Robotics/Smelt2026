@@ -145,9 +145,9 @@ public class ShooterSubsystem extends StealthSubsystem {
         hood = new HoodSubsystem(map);
         shooterMotor1 = map.get(DcMotorEx.class, "shooterMotor1");
         shooterMotor2 = map.get(DcMotorEx.class, "shooterMotor2");
-        shooterMotor1.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
         shooterMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooterMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shooterMotor2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

@@ -274,9 +274,11 @@ public class ShooterSubsystem extends StealthSubsystem {
         if (voltageSensor != null) {
             return voltageSensor.getVoltage();
         }
-
         return NOMINAL_VOLTAGE;
     }
+
+    private double lastVoltage = NOMINAL_VOLTAGE;
+    private ElapsedTime voltageTimer = new ElapsedTime();
 
     /**
      * Applies the normalized power to the shooter motors.

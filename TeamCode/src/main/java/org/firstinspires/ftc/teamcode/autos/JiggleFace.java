@@ -46,10 +46,13 @@ public class JiggleFace {
     public Command get() {
         DriveSubsystem drive = robot.getDrive();
         return new SequentialCommandGroup(
-                new WaitCommand(750),
+                new WaitCommand(100),
                 drive.followPathCmd(jiggle1(), 500, false),
                 drive.followPathCmd(jiggle2(), 500, false),
-                new WaitCommand(750)
+                new WaitCommand(100),
+                drive.followPathCmd(jiggle1(), 500, false),
+                drive.followPathCmd(jiggle2(), 500, false),
+                new WaitCommand(100)
         );
 
 

@@ -104,6 +104,9 @@ public class ShooterSubsystem extends StealthSubsystem {
 
     /** Nominal voltage for feedforward calculation (12.5V baseline). */
     private final double NOMINAL_VOLTAGE = 12.5;
+    private double lastVoltage = NOMINAL_VOLTAGE;
+    private final ElapsedTime voltageTimer = new ElapsedTime();
+    private static final double VOLTAGE_ELAPSE_TIME = 50;
 
     private final InterpLUT rangeToRpm;
 
@@ -271,15 +274,13 @@ public class ShooterSubsystem extends StealthSubsystem {
      * @return Battery voltage in Volts.
      */
     public double getBatteryVoltage() {
-        if (voltageSensor != null && voltageTimer.milliseconds() > lastVoltage) {
-            return voltageSensor.getVoltage();
+        if (voltageSensor != null && voltageTimer.milliseconds() > VOLTAGE_ELAPSE_TIME) {
+            lastVoltage = voltageSensor.getVoltage();
+            voltageTimer.reset();
         }
-        return NOMINAL_VOLTAGE;
-    }
 
-    private double lastVoltage = NOMINAL_VOLTAGE;
-    private ElapsedTime voltageTimer = new ElapsedTime();
-    private static final double VOLTAGE_ELAPSE_TIME = 50;
+        return lastVoltage;
+    }
 
     /**
      * Applies the normalized power to the shooter motors.

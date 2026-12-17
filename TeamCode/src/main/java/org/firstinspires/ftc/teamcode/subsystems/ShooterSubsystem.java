@@ -38,7 +38,7 @@ public class ShooterSubsystem extends StealthSubsystem {
             0.000215
     );
 
-    private final double baseKf = shooterPid.getF();
+    private double baseKf = shooterPid.getF();
 
     /** Adjust for lower voltage compensation boost */
     private static final double KF_SCALER = 0.8;
@@ -378,6 +378,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      * @param kf Feedforward gain
      */
     public void setController(double kp, double ki, double kd, double kf) {
+        baseKf = kf;
        shooterPid.setPIDF(kp, ki, kd, kf);
     }
 

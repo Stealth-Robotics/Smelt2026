@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 //import org.firstinspires.ftc.teamcode.subsystems.SlabSubsystem;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
 
-@TeleOp(name = "TestServo Slab", group = "Tests")
+@TeleOp(name = "TestServo", group = "Tests")
 public class TestServo extends StealthOpMode {
     private GamepadEx driver;
     private GamepadEx operator;

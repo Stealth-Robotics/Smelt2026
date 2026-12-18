@@ -17,6 +17,7 @@ import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -179,7 +180,7 @@ public class DriveSubsystem extends StealthSubsystem
         // Setpoint is 0 degrees offset; calculate error using current txDelta measurement.
         headingController.setSetPoint(0);
         double pidOutput = headingController.calculate(txDelta);
-        return Math.clamp(pidOutput, -MAX_ROTATION_POWER, MAX_ROTATION_POWER);
+        return Range.clip(pidOutput, -MAX_ROTATION_POWER, MAX_ROTATION_POWER);
     }
 
     /**

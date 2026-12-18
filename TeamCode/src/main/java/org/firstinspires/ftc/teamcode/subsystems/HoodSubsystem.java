@@ -6,6 +6,7 @@ import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.util.InterpLUT;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.tools.Trajectories;
 import org.stealthrobotics.library.StealthSubsystem;
@@ -73,7 +74,7 @@ public class HoodSubsystem extends StealthSubsystem {
      */
     public void setPosition(double pos) {
         pos += angleOverride;
-        pos = Math.clamp(pos, MIN_POSITION, MAX_POSITION);
+        pos = Range.clip(pos, MIN_POSITION, MAX_POSITION);
         hoodServo.setPosition(pos);
     }
 
@@ -93,7 +94,7 @@ public class HoodSubsystem extends StealthSubsystem {
             return 0;
         }
 
-        double dist = Math.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
+        double dist = Range.clip(distance, MIN_DISTANCE, MAX_DISTANCE);
         return rangeToHoodAngle.get(dist);
     }
 

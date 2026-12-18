@@ -20,9 +20,9 @@ public class TestShooterPid extends StealthOpMode {
     private RobotSystem robotSystem;
 
     private double kf = 0.000213;
-    private double kp = 0.002; //0.0009;
+    private double kp = 0.003; //0.002;
 
-    private double ki = 0.00005;
+    private double ki = 0.0; //0.00005
     private double kd = 0.00005; //0.00001;
 
     private static final double[] stepSizes = {0.01, 0.001, 0.0001, 0.00001, 0.000001};

@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -13,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.tools.PoseTracker;
@@ -32,10 +32,10 @@ import org.stealthrobotics.library.opmodes.StealthOpMode;
 public class ShooterSubsystem extends StealthSubsystem {
 
     private PIDFController shooterPid = new PIDFController(
-            0.002,
+            0.003,
             0.0,
             0.00005,
-            0.000215
+            0.000213
     );
 
     private double baseKf = shooterPid.getF();
@@ -69,7 +69,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     /** Maximum allowable RPM. */
     public static final double MAX_RPM = 5400;
     /** Minimum allowable RPM (negative for reverse). */
-    public static final double MIN_RPM = -4000;
+    public static final double MIN_RPM = 0;
 
     /** Minimum time the shooter must run before it's considered ready. */
     private static final double MIN_SHOOT_TIME_MS = 500;
@@ -144,7 +144,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     public ShooterSubsystem(HardwareMap map, RobotSystem robot) {
         this.robot = robot;
-        voltageSensor = map.voltageSensor.iterator().next();
+        voltageSensor = map.get(VoltageSensor.class, "Control Hub");
         hood = new HoodSubsystem(map);
         shooterMotor1 = map.get(DcMotorEx.class, "shooterMotor1");
         shooterMotor2 = map.get(DcMotorEx.class, "shooterMotor2");
@@ -429,11 +429,11 @@ public class ShooterSubsystem extends StealthSubsystem {
      * @return The target RPM for that distance.
      */
     public double getRpmFromRange(double distance) {
-        if (distance == 0) {
+        if (distance <= 0) {
             return 0;
         }
 
-        double dist = Math.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
+        double dist = Range.clip(distance, MIN_DISTANCE, MAX_DISTANCE);
         return rangeToRpm.get(dist);
     }
 
@@ -456,7 +456,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      * @param rpm The target RPM.
      */
     public void setRpm(double rpm) {
-        if (rpm == 0) {
+        if (rpm <= 0) {
             stop();
             return;
         }
@@ -465,7 +465,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         rpm += boostRpm;
 
         // Clamp the RPM to the allowable min/max range to prevent motor damage or unexpected behavior.
-        rpm = Math.clamp(rpm, MIN_RPM, MAX_RPM);
+        rpm = Range.clip(rpm, MIN_RPM, MAX_RPM);
 
         targetRpm = rpm;
         lastTargetRpm = rpm;
@@ -609,7 +609,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         if (shoot && shootState == ShootState.NOT_SHOOTING) {
             shootTimer.reset();
             shootState = ShootState.WAITING_TO_SHOOT;
-        } else if (shootState != ShootState.NOT_SHOOTING){
+        } else if (!shoot && shootState != ShootState.NOT_SHOOTING){
             stop();
         }
     }
@@ -678,7 +678,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     public Command shootWhenReadyCmd(long durationMs, double distanceOverride) {
         return startShootCmd(distanceOverride)
-                .andThen(new WaitUntilCommand(this::isShootReady))
+                .andThen(new WaitUntilCommand(this::isShootReady).withTimeout(3000))
                 .andThen(new WaitCommand(durationMs))
                 .andThen(stopShootCmd());
     }

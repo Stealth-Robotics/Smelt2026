@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.arcrobotics.ftclib.command.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 import org.stealthrobotics.library.StealthSubsystem;
 
@@ -39,7 +40,7 @@ public class HarvesterSubsystem extends StealthSubsystem {
     }
 
     public void setPosition(double position) {
-        position = Math.clamp(HARVESTER_DOWN, HARVESTER_UP, position);
+        position = Range.clip(HARVESTER_DOWN, HARVESTER_UP, position);
         servo.setPosition(position); }
 
     public Command harvDownCmd(){

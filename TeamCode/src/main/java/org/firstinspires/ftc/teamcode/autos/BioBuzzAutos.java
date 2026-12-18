@@ -77,7 +77,7 @@ public class BioBuzzAutos extends StealthOpMode {
     }
 
     public Command shootSequenceCmd(){
-        return drive.aimAtTargetCmd(500)
+        return drive.aimAtTargetCmd(1000)
                 .andThen(shooter.shootWhenReadyCmd(SHOOT_WAIT_TIME));
     }
 

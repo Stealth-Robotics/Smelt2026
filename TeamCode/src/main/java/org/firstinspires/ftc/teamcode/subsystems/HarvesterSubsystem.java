@@ -9,8 +9,8 @@ import org.stealthrobotics.library.StealthSubsystem;
 
 public class HarvesterSubsystem extends StealthSubsystem {
     public final Servo servo;
-    public static final double HARVESTER_UP = 0.08;
-    public static final double HARVESTER_DOWN = 0.70;
+    public static final double HARVESTER_UP = 0.04;
+    public static final double HARVESTER_DOWN = 0.58;
     private double lastPosition = HARVESTER_UP;
     public HarvesterSubsystem(HardwareMap map){
         servo = map.get(Servo.class, "pollenServo");

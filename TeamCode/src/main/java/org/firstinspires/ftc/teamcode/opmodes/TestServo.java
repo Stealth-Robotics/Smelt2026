@@ -9,6 +9,7 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.subsystems.HarvesterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 //import org.firstinspires.ftc.teamcode.subsystems.SlabSubsystem;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
@@ -19,7 +20,7 @@ public class TestServo extends StealthOpMode {
     private GamepadEx operator;
     private RobotSystem robotSystem;
 
-    double position = .3678;
+    double position = 0.0;
 
     private Servo servo;
 
@@ -37,7 +38,7 @@ public class TestServo extends StealthOpMode {
                 driver,
                 operator);
         // Change Servo here to test different servos
-        //servo = new HarvesterSubsystem(hardwareMap).getServo();
+        servo = new HarvesterSubsystem(hardwareMap).getServo();
         //servo = new HoodSubsystem(hardwareMap).getServo();
         //servo = new SlabSubsystem(hardwareMap).getServo();
         servo.setPosition(position);

@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
+import org.firstinspires.ftc.teamcode.tools.LoopTimer;
 import org.firstinspires.ftc.teamcode.tools.Pipeline;
 import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.StealthSubsystem;
@@ -43,6 +44,8 @@ public class RobotSystem extends StealthSubsystem {
     private final Telemetry telemetry = StealthOpMode.telemetry;
 
     private static final ElapsedTime poseTimer = new ElapsedTime();
+
+    private final LoopTimer loopTimer = new LoopTimer();
     private static final double POSE_TIMEOUT_MS = 5000;
     private boolean updatePose = false;
     /**

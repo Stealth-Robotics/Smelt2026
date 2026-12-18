@@ -134,7 +134,7 @@ public class ShooterSubsystem extends StealthSubsystem {
 
     private boolean useCustomDistance = false;
     private boolean useShotOverride = false;
-    private boolean stopVelocityTolerance = false;
+    private boolean useVelocityTolerance = false;
 
     /**
      * Constructs a new DmShooterSubsystem.
@@ -214,7 +214,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         }
 
         telemetry.addData("Shoot Override", useShotOverride);
-        telemetry.addData("Toggle Velocity Stop", stopVelocityTolerance);
+        telemetry.addData("Toggle Velocity Stop", useVelocityTolerance);
     }
 
     /**
@@ -338,8 +338,8 @@ public class ShooterSubsystem extends StealthSubsystem {
         if (!drive.isTargetValid() && useShotOverride) {
             return false;
         }
+        if (shootState == ShootState.SHOOTING && useVelocityTolerance) {
 
-        if (shootState == ShootState.SHOOTING) {
             return Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP;
         }
         double curMs = shootTimer.milliseconds();
@@ -702,7 +702,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     }
 
     public Command toggleVelocityStop() {
-        return runOnce(()-> stopVelocityTolerance = !stopVelocityTolerance);
+        return runOnce(()-> useVelocityTolerance = !useVelocityTolerance);
     }
 
     public void setUnjam(boolean run) {

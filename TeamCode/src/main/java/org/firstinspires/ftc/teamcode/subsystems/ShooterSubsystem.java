@@ -338,10 +338,11 @@ public class ShooterSubsystem extends StealthSubsystem {
         if (!drive.isTargetValid() && useShotOverride) {
             return false;
         }
-        if (shootState == ShootState.SHOOTING && useVelocityTolerance) {
 
-            return Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP;
+        if (shootState == ShootState.SHOOTING) {
+            return  useVelocityTolerance ? Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP : true;
         }
+
         double curMs = shootTimer.milliseconds();
 
         // Ready if RPM is within tolerance

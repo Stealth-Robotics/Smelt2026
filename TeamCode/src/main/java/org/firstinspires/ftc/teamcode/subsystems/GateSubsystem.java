@@ -8,10 +8,10 @@ import org.stealthrobotics.library.StealthSubsystem;
 
 public class GateSubsystem extends StealthSubsystem {
     public final Servo servo;
-    public static  double GATE_CLOSED = 0.215;
+    public static  double GATE_CLOSED = 0.152;
     public static final double GATE_OPEN = 0.07;
     private final ElapsedTime transitionTime = new ElapsedTime();
-    private static  final double GATE_TRANSITION_TIME = 300;
+    private static  final double GATE_TRANSITION_TIME = 80;
 
     private enum GateState {
         CLOSED,

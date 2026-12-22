@@ -18,14 +18,14 @@ public class HoodSubsystem extends StealthSubsystem {
     // TODO:determine 0 position
     public static final double MIN_POSITION = 0;
     //Pos    Deg
-    // 0.05 - 0
-    // 0.10 - 2.8
-    // 0.20 - 8.0
-    // 0.30 - 13.5
-    // 0.40 - 18.8
-    // 0.50 - 24.0
-    // 0.60 - 28.8
-    public static final double MAX_POSITION = .60; // 28.8
+    // 0.04 - 0
+    // 0.10 - 3.3
+    // 0.20 - 8.7
+    // 0.30 - 14.3
+    // 0.40 - 19.5
+    // 0.50 - 24.6
+    // 0.599 - 29.3
+    public static final double MAX_POSITION = .599;
 
     private InterpLUT rangeToHoodAngle;
     public static final double MIN_DISTANCE = 30;
@@ -56,7 +56,7 @@ public class HoodSubsystem extends StealthSubsystem {
      */
     public double getAngle (){
         double x = hoodServo.getPosition();
-        return -2.52577 + 51.02454 * x + 13.54213 * Math.pow(x, 2) - 19.22261 * Math.pow(x, 3);
+        return -2.1558 + 53.68261 * x + 8.00649 * Math.pow(x, 2) -16.64962 * Math.pow(x, 3);
     }
 
     /**

@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.tools.Drawing;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
 import org.firstinspires.ftc.teamcode.tools.LoopTimer;
 import org.firstinspires.ftc.teamcode.tools.Pipeline;
@@ -56,15 +57,20 @@ public class RobotSystem extends StealthSubsystem {
      * @param operator The gamepad used by the operator.
      */
     public RobotSystem(HardwareMap hardwareMap, GamepadEx driver, GamepadEx operator) {
+        // TODO: Only use for testing should be removed when not testing
+        Drawing.init();
+        
         camera = new CameraSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         gateSubsystem = new GateSubsystem(hardwareMap);
         drive = new DriveSubsystem(hardwareMap, this);
         shooter = new ShooterSubsystem(hardwareMap, this);
         harv = new HarvesterSubsystem(hardwareMap);
-//        slabby = new SlabSubsystem(hardwareMap);
+
         this.driver = driver;
         this.operator = operator;
+
+
     }
 
 
@@ -143,9 +149,6 @@ public class RobotSystem extends StealthSubsystem {
 
         operator.getGamepadButton(GamepadKeys.Button.X).whenPressed(shooter::toggleFloatPower);
 
-//        operator.getGamepadButton(GamepadKeys.Button.B)
-//                .whenPressed(slabby::toggle);
-
         operator.getGamepadButton(GamepadKeys.Button.Y)
                 .whenPressed(shooter.getHood().resetAngleOverride().andThen(shooter.resetBoostRpmCmd()));
 
@@ -155,6 +158,10 @@ public class RobotSystem extends StealthSubsystem {
 
     @Override
     public void periodic(){
+        loopTimer.update();
+        // TODO: Panels drawing lib impacts loop time disable after testing
+        drawFull();
+
         updateCameraPipeline();
         updateDrivePosition();
 
@@ -162,7 +169,6 @@ public class RobotSystem extends StealthSubsystem {
 //        telemetry.addData("Slow Motion", drive.isSlowMo());
 //        telemetry.addData("Robot Centric", drive.isRobotCentric());
 //        telemetry.addData("Hold Mode", drive.isHoldMode());
-
 
         telemetry.addData("Position Updates", updatePose);
 
@@ -294,5 +300,18 @@ public class RobotSystem extends StealthSubsystem {
                 : (isAudienceSide ? Pipeline.RED_AUDIENCE : Pipeline.RED_SCORE);
 
         camera.setPipeline(pipeline);
+    }
+
+    private void draw() {
+        try {
+            Drawing.drawRobot(drive.getFollower().pose());
+            Drawing.sendPacket();
+        } catch (Exception e) {
+            throw new RuntimeException("Drawing failed " + e);
+        }
+    }
+
+    private void drawFull() {
+        Drawing.drawDebug(drive.getFollower());
     }
 }

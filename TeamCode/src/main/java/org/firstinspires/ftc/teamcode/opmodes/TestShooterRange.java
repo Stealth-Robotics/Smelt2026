@@ -1,24 +1,16 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
-import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.tools.Targets;
-import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 
-public class TestShooterRange extends StealthOpMode {
-    private GamepadEx driver;
-    private GamepadEx operator;
-    private RobotSystem robot;
+public class TestShooterRange extends BioBuzzOpMode {
     private double hoodAngleAdd = 0;
     private double rpmboost = 0;
     private static final double[] hoodSteps = {0.1, 0.01, 0.001};
@@ -29,14 +21,7 @@ public class TestShooterRange extends StealthOpMode {
 
     @Override
     public void initialize() {
-        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        driver = new GamepadEx(gamepad1);
-        operator = new GamepadEx(gamepad2);
-        robot = new RobotSystem(
-                hardwareMap,
-                driver,
-                operator);
+        super.initialize();
 
         shooter = robot.getShooter();
         configBindings();

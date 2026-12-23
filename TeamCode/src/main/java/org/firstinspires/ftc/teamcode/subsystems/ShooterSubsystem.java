@@ -31,7 +31,7 @@ import org.stealthrobotics.library.opmodes.StealthOpMode;
  */
 public class ShooterSubsystem extends StealthSubsystem {
 
-    private PIDFController shooterPid = new PIDFController(
+    private final PIDFController shooterPid = new PIDFController(
             0.003,
             0.0,
             0.00005,
@@ -136,6 +136,9 @@ public class ShooterSubsystem extends StealthSubsystem {
     private boolean useShotOverride = false;
     private boolean useVelocityTolerance = false;
 
+    // only used for auto-tuning PIDF
+    private boolean tuning = false;
+
     /**
      * Constructs a new DmShooterSubsystem.
      *
@@ -169,6 +172,11 @@ public class ShooterSubsystem extends StealthSubsystem {
 
         // Update the distance
         updateRpm();
+        if (tuning){
+            setPower(shooterPid.calculate(getCurrentRpm()));
+            return;
+        }
+
         updateDistance();
 
         // if we are shooting or waiting to shoot
@@ -288,6 +296,26 @@ public class ShooterSubsystem extends StealthSubsystem {
     private void setNormalizedPower() {
         updateVoltageCompensation();
         setPower(shooterPid.calculate(getCurrentRpm()));
+    }
+
+    public void setTuneRpm(double rpm) {
+        this.tuning = true;
+        if (targetRpm == rpm) {
+            return;
+        }
+
+        targetRpm = rpm;
+        lastTargetRpm = rpm;
+        shooterPid.setSetPoint(rpm);
+    }
+
+    public void stopTune() {
+        this.tuning = false;
+        stop();
+    }
+
+    public void setTuning(boolean tuning) {
+         this.tuning = tuning;
     }
 
     /**

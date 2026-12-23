@@ -15,7 +15,6 @@ import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 @TeleOp(name = "Test Shooter PID", group = "Tests")
 public class TestShooterPid extends StealthOpMode {
-    private GamepadEx driver;
     private GamepadEx operator;
     private RobotSystem robotSystem;
 
@@ -35,7 +34,7 @@ public class TestShooterPid extends StealthOpMode {
     public void initialize() {
         StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         stepIndex = 1;
-        driver = new GamepadEx(gamepad1);
+        GamepadEx driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
          robotSystem = new RobotSystem(
             hardwareMap,

@@ -88,7 +88,7 @@ public class RobotSystem extends StealthSubsystem {
     public void configDriverBindings() {
         // --- Driver Controls ---
         drive.setDriver(driver);
-        setUpdatePose(true);
+        //setUpdatePose(true);
         // intake is analog left reverses and right intakes
         intakeSubsystem.setDefaultCommand(intakeSubsystem.runIntakeCommand(
                 () -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER)));

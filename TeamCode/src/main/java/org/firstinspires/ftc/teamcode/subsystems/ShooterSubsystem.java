@@ -32,9 +32,9 @@ import org.stealthrobotics.library.opmodes.StealthOpMode;
 public class ShooterSubsystem extends StealthSubsystem {
 
     private final PIDFController shooterPid = new PIDFController(
-            0.003,
+            0.002,
             0.0,
-            0.00005,
+            0.00002,
             0.000213
     );
 
@@ -103,10 +103,10 @@ public class ShooterSubsystem extends StealthSubsystem {
     private final VoltageSensor voltageSensor;
 
     /** Nominal voltage for feedforward calculation (12.5V baseline). */
-    private final double NOMINAL_VOLTAGE = 12.5;
+    private final double NOMINAL_VOLTAGE = 13.0;
     private double lastVoltage = NOMINAL_VOLTAGE;
     private final ElapsedTime voltageTimer = new ElapsedTime();
-    private static final double VOLTAGE_ELAPSE_TIME = 50;
+    private static final double VOLTAGE_ELAPSE_TIME = 10;
 
     private final InterpLUT rangeToRpm;
 
@@ -120,6 +120,8 @@ public class ShooterSubsystem extends StealthSubsystem {
     private final GateSubsystem gate;
 
     private final DriveSubsystem drive;
+
+    private double shootError = 0.0;
 
     public enum ShootState {
         NOT_SHOOTING,
@@ -179,9 +181,14 @@ public class ShooterSubsystem extends StealthSubsystem {
 
         updateDistance();
 
+        if (shootState == ShootState.SHOOTING) {
+            shootError = getCurrentRpm() - getTargetRpm();
+        } else {
+            shootError = 0;
+        }
+        telemetry.addData("Shoot Error", shootError);
         // if we are shooting or waiting to shoot
         if (isActiveShot()) {
-
             // Do not run the intake/transfer until the shooter is ready
             if (shootState == ShootState.WAITING_TO_SHOOT) {
                 setFeeding(false);
@@ -323,7 +330,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     private void updateVoltageCompensation() {
         double currentVoltage = getBatteryVoltage();
-        if (currentVoltage > 8.0 && currentVoltage < NOMINAL_VOLTAGE) {
+        if (currentVoltage > 8.0) {
             double voltageDelta = (NOMINAL_VOLTAGE / currentVoltage) - 1.0;
             double compensatedKf = baseKf * (1.0 + (voltageDelta * KF_SCALER));
             shooterPid.setF(compensatedKf);

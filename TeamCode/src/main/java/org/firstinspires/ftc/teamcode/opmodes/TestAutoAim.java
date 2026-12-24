@@ -1,21 +1,13 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
-import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
-import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 //@TeleOp(name = "TestAutoAim", group = "Tests")
-public class TestAutoAim extends StealthOpMode {
-    private GamepadEx driver;
-    private GamepadEx operator;
-    private RobotSystem robotSystem;
+public class TestAutoAim extends BioBuzzOpMode {
 
     private int kIndex = 0;
     private double[] kValues = {.02, .0001, 0.15, 0.0015, 0.00};
@@ -28,11 +20,8 @@ public class TestAutoAim extends StealthOpMode {
 
     @Override
     public void initialize() {
-        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        driver = new GamepadEx(gamepad1);
-        operator = new GamepadEx(gamepad2);
-        robotSystem = new RobotSystem(hardwareMap,driver,operator);
-        drive = robotSystem.getDrive();
+        super.initialize();
+        drive = robot.getDrive();
 
         kIndex = 0;
         stepIndex = 0;

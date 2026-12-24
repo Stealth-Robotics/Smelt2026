@@ -1,28 +1,17 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.firstinspires.ftc.teamcode.tools.PoseTracker;
 import org.stealthrobotics.library.Alliance;
-import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 
-public class StealthOp extends StealthOpMode {
-    private GamepadEx driver;
-    private GamepadEx operator;
-    private RobotSystem robot;
+public class StealthOp extends BioBuzzOpMode {
 
     @Override
     public void initialize() {
-        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        driver = new GamepadEx(gamepad1);
-        operator = new GamepadEx(gamepad2);
-        robot = new RobotSystem(hardwareMap, driver, operator);
+        super.initialize();
         robot.configureBindings();
     }
 

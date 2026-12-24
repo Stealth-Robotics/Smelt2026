@@ -1,22 +1,15 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.controller.PIDFController;
-import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
-import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 @TeleOp(name = "Test Shooter PID", group = "Tests")
-public class TestShooterPid extends StealthOpMode {
-    private GamepadEx operator;
-    private RobotSystem robotSystem;
+public class TestShooterPid extends BioBuzzOpMode {
 
     private double kf = 0.000213;
     private double kp = 0.003; //0.002;
@@ -32,24 +25,18 @@ public class TestShooterPid extends StealthOpMode {
 
     @Override
     public void initialize() {
-        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        super.initialize();
         stepIndex = 1;
-        GamepadEx driver = new GamepadEx(gamepad1);
-        operator = new GamepadEx(gamepad2);
-         robotSystem = new RobotSystem(
-            hardwareMap,
-                 driver,
-                 operator);
         configBindings();
-        robotSystem.getShooter().setController(kp, ki,kd, kf);
+        robot.getShooter().setController(kp, ki,kd, kf);
         schedule(this.printInfo());
     }
 
     private void configBindings() {
 
-        robotSystem.configDriverBindings();
+        robot.configDriverBindings();
 
-        ShooterSubsystem shooter = robotSystem.getShooter();
+        ShooterSubsystem shooter = robot.getShooter();
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(()->{
             shootToggle = !shootToggle;
             if (shootToggle) {
@@ -111,7 +98,7 @@ public class TestShooterPid extends StealthOpMode {
 
     public Command printInfo() {
         return new RunCommand(() -> {
-            PIDFController shooterPid = robotSystem.getShooter().getShooterPid();
+            PIDFController shooterPid = robot.getShooter().getShooterPid();
             telemetry.addData("K Step Index", stepIndex);
             telemetry.addData("K Step Value", "%.6f", stepSizes[stepIndex]);
             telemetry.addData("KD", "%.6f", shooterPid.getD());
@@ -119,13 +106,13 @@ public class TestShooterPid extends StealthOpMode {
             telemetry.addData("KF Compensation", "%.6f", shooterPid.getF());
             telemetry.addData("KI", "%.6f", shooterPid.getI());
             telemetry.addData("KP", "%.6f", shooterPid.getP());
-            telemetry.addData("RPM Last Target", robotSystem.getShooter().getLastTargetRpm());
-            telemetry.addData("RPM Target", robotSystem.getShooter().getTargetRpm());
-            telemetry.addData("RPM Current", robotSystem.getShooter().getCurrentRpm());
-            telemetry.addData("RPM Error", robotSystem.getShooter().getCurrentRpm() - robotSystem.getShooter().getTargetRpm());
-            telemetry.addData("RAW Power", robotSystem.getShooter().getShooterMotor1().getPower());
-            telemetry.addData("Ticks 1", robotSystem.getShooter().getShooterMotor1().getVelocity());
-            telemetry.addData("Ticks 2", robotSystem.getShooter().getShooterMotor2().getVelocity());
+            telemetry.addData("RPM Last Target", robot.getShooter().getLastTargetRpm());
+            telemetry.addData("RPM Target", robot.getShooter().getTargetRpm());
+            telemetry.addData("RPM Current", robot.getShooter().getCurrentRpm());
+            telemetry.addData("RPM Error", robot.getShooter().getCurrentRpm() - robot.getShooter().getTargetRpm());
+            telemetry.addData("RAW Power", robot.getShooter().getShooterMotor1().getPower());
+            telemetry.addData("Ticks 1", robot.getShooter().getShooterMotor1().getVelocity());
+            telemetry.addData("Ticks 2", robot.getShooter().getShooterMotor2().getVelocity());
         });
     }
 }

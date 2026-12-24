@@ -1,24 +1,16 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.controller.PIDFController;
-import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
-import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @TeleOp(name = "Auto-tune Shooter PID", group = "Tests")
-public class SysIdOp extends StealthOpMode {
-    private GamepadEx operator;
-    private RobotSystem robotSystem;
+public class SysIdOp extends BioBuzzOpMode {
 
     private enum TuningState {
         IDLE, FF_SWEEP, P_TUNING, I_TUNING, D_TUNING, COMPLETED, ERROR
@@ -49,17 +41,14 @@ public class SysIdOp extends StealthOpMode {
 
     @Override
     public void initialize() {
-        StealthOpMode.telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        GamepadEx driver = new GamepadEx(gamepad1);
-        operator = new GamepadEx(gamepad2);
-        robotSystem = new RobotSystem(hardwareMap, driver, operator);
+        super.initialize();
         configBindings();
-        robotSystem.getShooter().setController(kp, ki, kd, kf);
+        robot.getShooter().setController(kp, ki, kd, kf);
         this.schedule(this.updateTuning());
     }
 
     private void configBindings() {
-        //robotSystem.configDriverBindings();
+        //robot.configDriverBindings();
         operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(this::startAutoTune);
         operator.getGamepadButton(GamepadKeys.Button.B).whenPressed(this::stopTuning);
     }
@@ -67,7 +56,7 @@ public class SysIdOp extends StealthOpMode {
     public void startAutoTune() {
         if (currentState != TuningState.IDLE) return;
 
-        robotSystem.getShooter().setTuning(true);
+        robot.getShooter().setTuning(true);
         lastUpdateTime = System.currentTimeMillis();
         ffPower = 0.0;
         ffPowerHistory.clear();
@@ -77,15 +66,15 @@ public class SysIdOp extends StealthOpMode {
         kd = 0.0;
         kf = 0.0;
 
-        robotSystem.getShooter().setController(kp, ki, kd, kf);
+        robot.getShooter().setController(kp, ki, kd, kf);
         currentState = TuningState.FF_SWEEP;
         telemetry.addData("Tuning Status", "Starting FF Sweep...");
     }
 
     public void stopTuning() {
         currentState = TuningState.IDLE;
-        robotSystem.getShooter().stopTune();
-        robotSystem.getShooter().setController(0, 0, 0, 0);
+        robot.getShooter().stopTune();
+        robot.getShooter().setController(0, 0, 0, 0);
         telemetry.addData("Tuning Status", "Tuning Stopped");
     }
 
@@ -102,7 +91,7 @@ public class SysIdOp extends StealthOpMode {
 
             lastUpdateTime = currentTime;
 
-            double currentRpm = robotSystem.getShooter().getCurrentRpm();
+            double currentRpm = robot.getShooter().getCurrentRpm();
             double currentError = TARGET_RPM - currentRpm;
 
             switch (currentState) {
@@ -129,8 +118,8 @@ public class SysIdOp extends StealthOpMode {
     private void runFFSweep() {
         // 1. Apply the current sweep power
         telemetry.addData("Tuning Status", "Running FF Sweep...");
-        robotSystem.getShooter().setPower(ffPower);
-        double rpm = Math.abs(robotSystem.getShooter().getCurrentRpm());
+        robot.getShooter().setPower(ffPower);
+        double rpm = Math.abs(robot.getShooter().getCurrentRpm());
 
         // 2. Record data point if the motor is actually moving
         if (rpm > 10.0) {
@@ -151,7 +140,7 @@ public class SysIdOp extends StealthOpMode {
         } else {
             // We either reached the target or ran out of power
             calculateKFFromRegression();
-            robotSystem.getShooter().setPower(0);
+            robot.getShooter().setPower(0);
 
             if (reachedTarget) {
                 currentState = TuningState.P_TUNING;
@@ -190,8 +179,8 @@ public class SysIdOp extends StealthOpMode {
 
     private void runPTuning(double error) {
         kp += 0.001;
-        robotSystem.getShooter().setController(kp, ki, kd, kf);
-        robotSystem.getShooter().setTuneRpm(TARGET_RPM);
+        robot.getShooter().setController(kp, ki, kd, kf);
+        robot.getShooter().setTuneRpm(TARGET_RPM);
         if (Math.abs(error) < 200) {
             currentState = TuningState.I_TUNING;
         } else if (kp > 2.0) {
@@ -201,8 +190,8 @@ public class SysIdOp extends StealthOpMode {
 
     private void runITuning(double error) {
         ki += 0.0001;
-        robotSystem.getShooter().setController(kp, ki, kd, kf);
-        robotSystem.getShooter().setTuneRpm(TARGET_RPM);
+        robot.getShooter().setController(kp, ki, kd, kf);
+        robot.getShooter().setTuneRpm(TARGET_RPM);
         if (Math.abs(error) < 50) {
             currentState = TuningState.D_TUNING;
         } else if (ki > 0.5) {
@@ -214,7 +203,7 @@ public class SysIdOp extends StealthOpMode {
         kd += 0.0001;
 
         // 1. Detect Oscillation (Sign change in error)
-        robotSystem.getShooter().setTuneRpm(TARGET_RPM);
+        robot.getShooter().setTuneRpm(TARGET_RPM);
         if (Math.signum(error) != Math.signum(lastError) && Math.abs(error) > 50) {
             zeroCrossings++;
             lastOscillationTime = currentTime;
@@ -226,7 +215,7 @@ public class SysIdOp extends StealthOpMode {
             zeroCrossings = 0; // Reset to look for the next crossing
         }
 
-        robotSystem.getShooter().setController(kp, ki, kd, kf);
+        robot.getShooter().setController(kp, ki, kd, kf);
 
         // 3. Completion Logic
         // If we have gone 5 seconds without a sign change, the system is stable.
@@ -242,7 +231,7 @@ public class SysIdOp extends StealthOpMode {
 
     @Override
     public void printTelemetry() {
-        PIDFController shooterPid = robotSystem.getShooter().getShooterPid();
+        PIDFController shooterPid = robot.getShooter().getShooterPid();
         telemetry.addData("--- Tuning Status ---", currentState.toString());
         telemetry.addData("KP", "%.6f", kp);
         telemetry.addData("KI", "%.6f", ki);
@@ -250,8 +239,8 @@ public class SysIdOp extends StealthOpMode {
         telemetry.addData("KF ", "%.6f", kf);
 
         telemetry.addData("Target RPM", TARGET_RPM);
-        telemetry.addData("Current RPM", robotSystem.getShooter().getCurrentRpm());
-        telemetry.addData("Error", robotSystem.getShooter().getCurrentRpm() - TARGET_RPM);
+        telemetry.addData("Current RPM", robot.getShooter().getCurrentRpm());
+        telemetry.addData("Error", robot.getShooter().getCurrentRpm() - TARGET_RPM);
         telemetry.addData("Zero Crossings", zeroCrossings);
     }
 }

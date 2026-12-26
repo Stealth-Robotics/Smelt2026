@@ -10,6 +10,7 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.sparkfun.SparkFunLEDStick;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -38,6 +39,7 @@ public class RobotSystem extends StealthSubsystem {
     private final HarvesterSubsystem harv;
     private final DriveSubsystem drive;
     private final CameraSubsystem camera;
+    private final LightSubsystem light;
 
     //private final SlabSubsystem slabby;
 
@@ -46,9 +48,11 @@ public class RobotSystem extends StealthSubsystem {
 
     private static final ElapsedTime poseTimer = new ElapsedTime();
 
-    private final LoopTimer loopTimer = new LoopTimer();
+    private final LoopTimer loopTimer = new LoopTimer("Loop Time Total");
     private static final double POSE_TIMEOUT_MS = 5000;
     private boolean updatePose = false;
+
+
     /**
      * Initializes the robot system with the provided hardware map and gamepads.
      *
@@ -66,13 +70,16 @@ public class RobotSystem extends StealthSubsystem {
         drive = new DriveSubsystem(hardwareMap, this);
         shooter = new ShooterSubsystem(hardwareMap, this);
         harv = new HarvesterSubsystem(hardwareMap);
-
+        light = new LightSubsystem(hardwareMap);
         this.driver = driver;
         this.operator = operator;
 
 
     }
 
+    public LightSubsystem getStick(){
+        return light;
+    }
 
     /**
      * Configures gamepad bindings for both the driver and the operator.
@@ -143,10 +150,6 @@ public class RobotSystem extends StealthSubsystem {
         operator.getGamepadButton(GamepadKeys.Button.A)
                 .whenPressed(()->drive.setAutoAim(true)).whenReleased(() -> drive.setAutoAim(false));
 
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whenPressed(unjamGateCmd(true))
-                .whenReleased(unjamGateCmd(false));
-
         operator.getGamepadButton(GamepadKeys.Button.X).whenPressed(shooter::toggleFloatPower);
 
         operator.getGamepadButton(GamepadKeys.Button.Y)
@@ -154,6 +157,7 @@ public class RobotSystem extends StealthSubsystem {
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(shooter.adjustBoostRpmCmd(25));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(shooter.adjustBoostRpmCmd(-25));
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(light::toggleLight);
     }
 
     @Override
@@ -241,19 +245,6 @@ public class RobotSystem extends StealthSubsystem {
         return intakeSubsystem;
     }
 
-    private Command unjamGateCmd(boolean unjam)  {
-        if (unjam) {
-            return new SequentialCommandGroup(
-                    new InstantCommand(() -> intakeSubsystem.setAutoOuttake(true)),
-                    new WaitCommand(500),
-                    new InstantCommand(gateSubsystem::open),
-                    new InstantCommand(() -> shooter.setUnjam(true)));
-        }
-        return new SequentialCommandGroup(
-                new InstantCommand(gateSubsystem::close),
-                new InstantCommand(() -> intakeSubsystem.setAutoOuttake(false)),
-                new InstantCommand(() -> shooter.setUnjam(false)));
-    }
 
     /**
      * Reads the Limelight 3D position and updates the robot's field position.

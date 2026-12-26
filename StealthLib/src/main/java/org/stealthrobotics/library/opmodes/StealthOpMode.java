@@ -25,6 +25,8 @@ import java.util.List;
 public abstract class StealthOpMode extends LinearOpMode {
     public static Telemetry telemetry;
 
+    List<LynxModule> hubs = null;
+
     /**
      * Override this to setup your hardware, commands, button bindings, etc.
      */
@@ -33,8 +35,7 @@ public abstract class StealthOpMode extends LinearOpMode {
     /**
      * Override this to do work while waiting for the op-mode to start.
      */
-    public void whileWaitingToStart() {
-    }
+    public void whileWaitingToStart() {}
 
     /**
      * Override this to create the command you want to run during autonomous mode.
@@ -59,7 +60,9 @@ public abstract class StealthOpMode extends LinearOpMode {
      * Do any commands that you want executed at the end of the OpMode.
      * i.e. set the final Pose
      */
-    public void opModeEnded() {}
+    public void opModeEnded() {
+
+    }
 
     /**
      * Schedules {@link com.arcrobotics.ftclib.command.Command} objects to the scheduler
@@ -78,6 +81,8 @@ public abstract class StealthOpMode extends LinearOpMode {
     public void printTelemetry() {}
 
     public void updateStorage(){}
+
+    public void onStart() {}
 
     /**
      * This is a common {@link LinearOpMode#runOpMode()} for both auto and tele opmodes. It ensures
@@ -128,7 +133,9 @@ public abstract class StealthOpMode extends LinearOpMode {
             hubs.forEach(LynxModule::clearBulkCache);
         }
 
+        onStart();
         schedule(getAutoCommand());
+
         try {
             while (!isStopRequested() && opModeIsActive()) {
                 printTelemetry();

@@ -23,6 +23,7 @@ public class StealthOp extends BioBuzzOpMode {
 
     @Override
     public void whileWaitingToStart() {
+        super.whileWaitingToStart();
         robot.updateCameraPipeline();
         Pose pose = robot.getDrive().getPose();
 

@@ -78,6 +78,10 @@ public class TestShooterRange extends BioBuzzOpMode {
             rpmboost -= rpmSteps[stepIndex];
             shooter.setBoostRpm(rpmboost);
         });
+
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(robot.getStick()::toggleLight);
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_STICK_BUTTON).whenPressed(robot.getShooter().toggleVelocityStop());
+
     }
 
     public Command printInfo() {

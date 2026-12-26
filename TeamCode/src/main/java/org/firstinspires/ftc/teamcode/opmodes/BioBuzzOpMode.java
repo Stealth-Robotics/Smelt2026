@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import android.os.SystemClock;
+
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -28,5 +30,31 @@ public class BioBuzzOpMode extends StealthOpMode {
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
         robot = new RobotSystem(hardwareMap, driver, operator);
+        robot.getStick().setCylonLed(20);
+    }
+
+    @Override
+    public void opModeEnded() {
+        super.opModeEnded();
+        //robot.getStick().setNiftyLed(0);
+        robot.getStick().setOffNiftyLed();
+        robot.getStick().periodic();
+        SystemClock.sleep(51);
+        robot.getStick().periodic();
+        telemetry.addLine("opModeEnded");
+        SystemClock.sleep(51);
+        robot.getStick().periodic();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        robot.getStick().setNiftyLed(31);
+    }
+
+    @Override
+    public void whileWaitingToStart() {
+        super.whileWaitingToStart();
+        robot.getStick().periodic();
     }
 }

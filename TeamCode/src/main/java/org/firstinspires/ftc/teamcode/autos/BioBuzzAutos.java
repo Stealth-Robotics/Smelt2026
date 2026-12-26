@@ -51,6 +51,7 @@ public class BioBuzzAutos extends BioBuzzOpMode {
 
     @Override
     public void whileWaitingToStart() {
+        super.whileWaitingToStart();
         robot.updateCameraPipeline();
         Pose pose = drive.getPose();
 
@@ -63,6 +64,7 @@ public class BioBuzzAutos extends BioBuzzOpMode {
 
     @Override
     public void opModeEnded() {
+        super.opModeEnded();
         PoseTracker.setPose(follower.pose());
     }
 

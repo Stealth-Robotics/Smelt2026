@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.tools;
 import com.bylazar.field.CanvasRotation;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.FieldPresetParams;
-import com.bylazar.field.FieldPresets;
 import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
 import com.pedropathing.follower.Follower;
@@ -39,6 +38,13 @@ public class Drawing {
     private static final Style historyLook = new Style(
             "", "#4CAF50", 0.75
     );
+    private static final Style mt2Look = new Style(
+            "", "#FF9800", 0.75
+    );
+
+    private static final Style mt1Look = new Style(
+            "", "#0090FF", .75
+    );
 
     /**
      * This prepares Panels Field for using Pedro offsets and clears previous pose history.
@@ -62,6 +68,17 @@ public class Drawing {
      * @param follower Pedro Follower instance.
      */
     public static void drawDebug(Follower follower) {
+        drawDebug(follower, null, null);
+    }
+
+    /**
+     * This draws everything that will be used in the Follower's telemetry debug output,
+     * along with an optional Limelight camera botpose.
+     *
+     * @param follower      Pedro Follower instance.
+     * @param mt2Pose optional Limelight botpose (can be null).
+     */
+    public static void drawDebug(Follower follower, Pose mt2Pose, Pose mt1Pose) {
         if (follower == null) {
             return;
         }
@@ -78,7 +95,39 @@ public class Drawing {
         drawPoseHistory(historyLook);
         drawRobot(currentPose, historyLook);
 
+        if (mt2Pose != null) {
+            drawRobot(mt2Pose, mt2Look);
+        }
+
+        if (mt1Pose != null) {
+            drawRobot(mt1Pose, mt1Look);
+        }
+
         sendPacket();
+    }
+
+    /**
+     * This draws a robot at a specified Limelight botpose using the default limelight style.
+     *
+     * @param pose the Limelight pose to draw
+     */
+    public static void drawLimelightPose(Pose pose) {
+        drawRobot(pose, mt2Look);
+    }
+
+    public static void drawLimelightPose(Pose mt2Pose, Pose mt1Pose) {
+        drawRobot(mt2Pose, mt2Look);
+        drawRobot(mt1Pose, mt1Look);
+    }
+
+    /**
+     * This draws a robot at a specified Limelight botpose using a specified style.
+     *
+     * @param pose  the Limelight pose to draw
+     * @param style the style to use
+     */
+    public static void drawLimelightPose(Pose pose, Style style) {
+        drawRobot(pose, style);
     }
 
     /**
@@ -114,6 +163,16 @@ public class Drawing {
      */
     public static void drawRobot(Pose pose) {
         drawRobot(pose, robotLook);
+    }
+
+    public static void drawRobot(Pose botPose, Pose mt2Pose) {
+        drawRobot(botPose, robotLook);
+        drawRobot(mt2Pose, mt2Look);
+    }
+
+    public static void drawRobot(Pose botPose, Pose mt2Pose, Pose mt1Pose) {
+        drawRobot(botPose, mt2Pose);
+        drawRobot(mt1Pose, mt1Look);
     }
 
     /**

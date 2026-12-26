@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_AUDIENCE_POSE;
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_HIVE_RESET;
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_AUDIENCE_POSE;
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_HIVE_RESET;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.*;
 
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -75,7 +72,7 @@ public class DriveSubsystem extends StealthSubsystem
         if (PoseTracker.isPoseValid()) {
             follower.setPose(PoseTracker.getPose());
         }else {
-            follower.setPose(Alliance.isBlue() ? BLUE_AUDIENCE_POSE : RED_AUDIENCE_POSE);
+            follower.setPose(Alliance.isBlue() ? BLUE_AUDIENCE_POSE : RED_SCORE_SHOOT_HIVE);
         }
 
         setTeleOp(false);
@@ -426,14 +423,23 @@ public class DriveSubsystem extends StealthSubsystem
      */
     public Command resetPositionCmd(boolean audience) {
         boolean oldHold = isHoldMode();
-        return runOnce(()-> setHoldMode(false))
+        return runOnce(() -> setHoldMode(false))
                 .andThen(runOnce(follower::update))
                 .andThen(runOnce(() -> resetPosition(audience))
-                .andThen(runOnce(follower::update))
-                .andThen(runOnce(() -> setHoldMode(oldHold))))
-                .andThen(runOnce(()-> PoseTracker.setPose(getPose())));
+                        .andThen(runOnce(follower::update))
+                        .andThen(runOnce(() -> setHoldMode(oldHold))))
+                .andThen(runOnce(() -> PoseTracker.setPose(getPose())));
     }
 
+    public Command resetShootPoseCmd(boolean right) {
+        boolean oldHold = isHoldMode();
+        return runOnce(()-> setHoldMode(false))
+                .andThen(runOnce(follower::update))
+                .andThen(runOnce(() -> resetScorePose(right))
+                        .andThen(runOnce(follower::update))
+                        .andThen(runOnce(() -> setHoldMode(oldHold))))
+                .andThen(runOnce(()-> PoseTracker.setPose(getPose())));
+    }
 
     /**
      * Follows a path with no timeout and no hold
@@ -522,6 +528,13 @@ public class DriveSubsystem extends StealthSubsystem
         Pose pose = audience ? (Alliance.isBlue() ?
                 BLUE_AUDIENCE_POSE : RED_AUDIENCE_POSE) :
                 (Alliance.isBlue() ? BLUE_HIVE_RESET : RED_HIVE_RESET);
+        follower.setPose(pose);
+    }
+
+    private void resetScorePose(boolean right) {
+        Pose pose = right ? (Alliance.isBlue() ?
+                BLUE_SCORE_SHOOT_HIVE : RED_AUDIENCE_SHOOT_HIVE) :
+                (Alliance.isBlue() ? BLUE_AUDIENCE_SHOOT_HIVE : RED_SCORE_SHOOT_HIVE);
         follower.setPose(pose);
     }
 

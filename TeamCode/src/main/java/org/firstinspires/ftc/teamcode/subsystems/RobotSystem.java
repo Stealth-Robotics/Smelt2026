@@ -109,6 +109,8 @@ public class RobotSystem extends StealthSubsystem {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(drive.resetPositionCmd(false));
         // Reset the position to the audience side corner wall
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(drive.resetPositionCmd(true) );
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(drive.resetShootPoseCmd(true));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(drive.resetShootPoseCmd(false));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(drive.setSlowMoCmd(true))
@@ -295,7 +297,15 @@ public class RobotSystem extends StealthSubsystem {
 
     private void draw() {
         try {
-            Drawing.drawRobot(drive.getFollower().pose());
+            LLResult result = camera.getLastResult();
+            Pose mt1Pose = null;
+            Pose mt2Pose = null;
+            if (result != null && result.isValid()) {
+               mt2Pose = CameraSubsystem.toPedroPose(result.getBotpose_MT2());
+               mt1Pose = CameraSubsystem.toPedroPose(result.getBotpose());
+            }
+
+            Drawing.drawRobot(drive.getFollower().pose(), mt2Pose, mt1Pose);
             Drawing.sendPacket();
         } catch (Exception e) {
             throw new RuntimeException("Drawing failed " + e);
@@ -303,6 +313,13 @@ public class RobotSystem extends StealthSubsystem {
     }
 
     private void drawFull() {
-        Drawing.drawDebug(drive.getFollower());
+        LLResult result = camera.getLastResult();
+        Pose mt2Pose = null;
+        Pose mt1Pose = null;
+        if (result != null && result.isValid()) {
+            mt2Pose = CameraSubsystem.toPedroPose(result.getBotpose_MT2());
+            mt1Pose = CameraSubsystem.toPedroPose(result.getBotpose());
+        }
+        Drawing.drawDebug(drive.getFollower(), mt2Pose, mt1Pose);
     }
 }

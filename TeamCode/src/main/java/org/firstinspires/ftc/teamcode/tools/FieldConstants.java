@@ -40,4 +40,30 @@ public class FieldConstants {
                     FieldConstants.FIELD_Y_CENTER,
             FieldConstants.ROBOT_RED_HEADING);
 
+    /**
+     * These allow for resetting against the wall while aimed at a hive
+     * Should be center of tile not center of hive
+     */
+    public static final Pose RED_SCORE_SHOOT_HIVE = new Pose(
+            58.75,
+            FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
+            Math.toRadians(90)
+    );
+
+    public static final Pose RED_AUDIENCE_SHOOT_HIVE = new Pose(
+            58.75,
+            FieldConstants.ROBOT_CENTER_HEIGHT,
+            Math.toRadians(270));
+
+    public static final Pose BLUE_SCORE_SHOOT_HIVE = new Pose (
+            82.75,
+            FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
+            Math.toRadians(90)
+    );
+
+    public static final Pose BLUE_AUDIENCE_SHOOT_HIVE = new Pose(
+            82.75,
+            FieldConstants.ROBOT_CENTER_HEIGHT,
+            Math.toRadians(270)
+    );
 }

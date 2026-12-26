@@ -49,7 +49,7 @@ public class BioBuzzOpMode extends StealthOpMode {
     @Override
     public void onStart() {
         super.onStart();
-        robot.getStick().setNiftyLed(31);
+       // robot.getStick().setNiftyLed(31);
     }
 
     @Override

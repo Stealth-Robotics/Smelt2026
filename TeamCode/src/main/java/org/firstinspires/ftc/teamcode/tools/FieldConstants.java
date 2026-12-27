@@ -10,8 +10,10 @@ public class FieldConstants {
 
     public static final double FIELD_Y_CENTER = FIELD_Y_MAX / 2;
 
-    public static final double ROBOT_CENTER_WIDTH = 16.99 / 2;
-    public static final double ROBOT_CENTER_HEIGHT = 17.99 / 2;
+    public static final double ROBOT_WIDTH = 16.98;
+    public static final double ROBOT_HEIGHT = 18.0;
+    public static final double ROBOT_CENTER_WIDTH = ROBOT_WIDTH / 2;
+    public static final double ROBOT_CENTER_HEIGHT = ROBOT_HEIGHT / 2;
 
     public static final double ROBOT_BLUE_HEADING = Math.toRadians(180);
     public static final double ROBOT_RED_HEADING = Math.toRadians(0);
@@ -45,24 +47,24 @@ public class FieldConstants {
      * Should be center of tile not center of hive
      */
     public static final Pose RED_SCORE_SHOOT_HIVE = new Pose(
-            58.75,
+            FieldConstants.FIELD_X_CENTER - 12,
             FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
             Math.toRadians(90)
     );
 
     public static final Pose RED_AUDIENCE_SHOOT_HIVE = new Pose(
-            58.75,
+            FieldConstants.FIELD_X_CENTER - 12,
             FieldConstants.ROBOT_CENTER_HEIGHT,
             Math.toRadians(270));
 
     public static final Pose BLUE_SCORE_SHOOT_HIVE = new Pose (
-            82.75,
+            FieldConstants.FIELD_X_CENTER + 12,
             FieldConstants.FIELD_Y_MAX - FieldConstants.ROBOT_CENTER_HEIGHT,
             Math.toRadians(90)
     );
 
     public static final Pose BLUE_AUDIENCE_SHOOT_HIVE = new Pose(
-            82.75,
+            FieldConstants.FIELD_X_CENTER + 12,
             FieldConstants.ROBOT_CENTER_HEIGHT,
             Math.toRadians(270)
     );

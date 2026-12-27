@@ -1,6 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.tools.FieldConstants.*;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_AUDIENCE_POSE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_AUDIENCE_SHOOT_HIVE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_HIVE_RESET;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.BLUE_SCORE_SHOOT_HIVE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_AUDIENCE_POSE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_AUDIENCE_SHOOT_HIVE;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_HIVE_RESET;
+import static org.firstinspires.ftc.teamcode.tools.FieldConstants.RED_SCORE_SHOOT_HIVE;
 
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -12,14 +19,13 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.tools.PoseTracker;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
+import org.firstinspires.ftc.teamcode.tools.PoseTracker;
 import org.firstinspires.ftc.teamcode.tools.Targets;
 import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.StealthSubsystem;
@@ -63,6 +69,8 @@ public class DriveSubsystem extends StealthSubsystem
 
     private double lastTxDelta = 100;
 
+    //private final LoopTimer loopTimer = new LoopTimer("Drive Loop Time");
+
 
     public DriveSubsystem(HardwareMap map, RobotSystem robot){
 
@@ -92,12 +100,14 @@ public class DriveSubsystem extends StealthSubsystem
 
     @Override
     public void periodic(){
-        follower.update();
-
+        //loopTimer.reset();
         if (isTeleOp || autoAim) {
             DrivePowers powers = calculateDrivePowers();
             drive(powers);
         }
+
+        follower.update();
+        //loopTimer.update();
     }
 
 
@@ -111,17 +121,18 @@ public class DriveSubsystem extends StealthSubsystem
         double forwardPow = forward.getAsDouble() * currentPower * invert;
         double strafePow = strafe.getAsDouble() * currentPower * invert;
         double rotatePow = rotate.getAsDouble() * currentPower;
-        double targetAngle = Targets.getAngleErrorToTarget(getPose());
-        LLResult result = camera.getLastResult();
 
-        // Only use camera if we have a good distance
-        if (camera.getValidCamDistance(result) > 0) {
-            lastTxDelta = camera.getAdjustedTx(result);
-        } else {
-            lastTxDelta = targetAngle;
-        }
 
         if (autoAim) {
+            double targetAngle = Targets.getAngleErrorToTarget(getPose());
+
+            // Only use camera if we have a good distance
+            if (camera.getValidCamDistance() > 0) {
+                lastTxDelta = camera.getAdjustedTx();
+            } else {
+                lastTxDelta = targetAngle;
+            }
+
             rotatePow = getScaledTxOutput(lastTxDelta, AUTO_AIM_TOLERANCE);
         }
 

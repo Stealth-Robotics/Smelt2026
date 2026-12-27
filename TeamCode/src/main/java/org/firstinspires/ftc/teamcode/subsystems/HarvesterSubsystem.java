@@ -40,7 +40,7 @@ public class HarvesterSubsystem extends StealthSubsystem {
     }
 
     public void setPosition(double position) {
-        position = Range.clip(HARVESTER_DOWN, HARVESTER_UP, position);
+        position = Range.clip(position, HARVESTER_UP, HARVESTER_DOWN);
         servo.setPosition(position); }
 
     public Command harvDownCmd(){

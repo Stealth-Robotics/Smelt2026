@@ -15,6 +15,7 @@ import com.pedropathing.paths.curves.Curve;
 import com.pedropathing.paths.curves.Line;
 
 import java.util.ArrayDeque;
+import java.util.UUID;
 
 /**
  * Updated for Pedro Pathing 3.x to allow seeing the robot in Panels.
@@ -28,22 +29,25 @@ public class Drawing {
     private static final long POSE_HISTORY_UPDATE_MS = 50;
     private static final int POSE_HISTORY_SIZE = POSE_HISTORY_LENGTH_MS / (int) POSE_HISTORY_UPDATE_MS;
 
+    private static final String FIELD_BACKGROUND_RESOURCE = "biobuzz-dark-141_5.png";
+
     private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
     private static final ArrayDeque<Pose> poseHistory = new ArrayDeque<>(POSE_HISTORY_SIZE);
     private static long lastPoseHistoryUpdateMs = 0L;
+    private static UUID fieldBackgroundId = null;
 
     private static final Style robotLook = new Style(
-            "", "#3F51B5", 0.75
+            "", "#00FF33", 0.75
     );
     private static final Style historyLook = new Style(
-            "", "#4CAF50", 0.75
+            "", "#00FF33", 0.75
     );
     private static final Style mt2Look = new Style(
             "", "#FF9800", 0.75
     );
 
     private static final Style mt1Look = new Style(
-            "", "#0090FF", .75
+            "", "#0062FF", .75
     );
 
     /**
@@ -58,7 +62,15 @@ public class Drawing {
         params.setReverseXY(false);
         params.setRotation(CanvasRotation.DEG_90);
         panelsField.setOffsets(params);
-        //panelsField.setOffsets(FieldPresets.INSTANCE.getPEDRO_PATHING());
+        if (fieldBackgroundId == null) {
+            try {
+                fieldBackgroundId = panelsField.registerImage(FIELD_BACKGROUND_RESOURCE);
+            } catch (Exception e) {
+                fieldBackgroundId = panelsField.registerImage(PanelsField.INSTANCE.getImages().getBIOBUZZ().getDARK());
+            }
+        }
+        panelsField.setBackground(fieldBackgroundId);
+
         clearPoseHistory();
     }
 
@@ -87,37 +99,23 @@ public class Drawing {
             drawPath(currentPath, robotLook);
             Pose closestPoint = follower.closestPose();
             if (closestPoint != null) {
-                drawRobot(closestPoint, robotLook);
+                drawBlockRobot(closestPoint, robotLook);
             }
         }
         Pose currentPose = follower.pose();
         recordPose(currentPose);
         drawPoseHistory(historyLook);
-        drawRobot(currentPose, historyLook);
+        drawBlockRobot(currentPose, historyLook);
 
         if (mt2Pose != null) {
-            drawRobot(mt2Pose, mt2Look);
+            drawBlockRobot(mt2Pose, mt2Look);
         }
 
         if (mt1Pose != null) {
-            drawRobot(mt1Pose, mt1Look);
+            drawBlockRobot(mt1Pose, mt1Look);
         }
 
         sendPacket();
-    }
-
-    /**
-     * This draws a robot at a specified Limelight botpose using the default limelight style.
-     *
-     * @param pose the Limelight pose to draw
-     */
-    public static void drawLimelightPose(Pose pose) {
-        drawRobot(pose, mt2Look);
-    }
-
-    public static void drawLimelightPose(Pose mt2Pose, Pose mt1Pose) {
-        drawRobot(mt2Pose, mt2Look);
-        drawRobot(mt1Pose, mt1Look);
     }
 
     /**
@@ -173,6 +171,77 @@ public class Drawing {
     public static void drawRobot(Pose botPose, Pose mt2Pose, Pose mt1Pose) {
         drawRobot(botPose, mt2Pose);
         drawRobot(mt1Pose, mt1Look);
+    }
+
+    /**
+     * This draws a robot as a rotated rectangle at a specified Pose with a specified
+     * look, using dimensions from {@link FieldConstants}. The heading is represented as a line.
+     *
+     * @param pose  the Pose to draw the robot at
+     * @param style the parameters used to draw the robot with
+     */
+    public static void drawBlockRobot(Pose pose, Style style) {
+        if (pose == null || !Double.isFinite(pose.x()) || !Double.isFinite(pose.y()) || !Double.isFinite(pose.heading())) {
+            return;
+        }
+
+        double cos = Math.cos(pose.heading());
+        double sin = Math.sin(pose.heading());
+
+        // In FieldConstants, ROBOT_HEIGHT is along the heading axis and ROBOT_WIDTH is perpendicular to it.
+        double forwardX = cos * FieldConstants.ROBOT_CENTER_HEIGHT;
+        double forwardY = sin * FieldConstants.ROBOT_CENTER_HEIGHT;
+        double leftX = -sin * FieldConstants.ROBOT_CENTER_WIDTH;
+        double leftY = cos * FieldConstants.ROBOT_CENTER_WIDTH;
+
+        double cx = pose.x();
+        double cy = pose.y();
+
+        double flX = cx + forwardX + leftX;
+        double flY = cy + forwardY + leftY;
+        double frX = cx + forwardX - leftX;
+        double frY = cy + forwardY - leftY;
+        double brX = cx - forwardX - leftX;
+        double brY = cy - forwardY - leftY;
+        double blX = cx - forwardX + leftX;
+        double blY = cy - forwardY + leftY;
+
+        panelsField.setStyle(style);
+        panelsField.moveCursor(flX, flY);
+        panelsField.line(frX, frY);
+        panelsField.moveCursor(frX, frY);
+        panelsField.line(brX, brY);
+        panelsField.moveCursor(brX, brY);
+        panelsField.line(blX, blY);
+        panelsField.moveCursor(blX, blY);
+        panelsField.line(flX, flY);
+
+        double x1 = cx + forwardX / 2.0;
+        double y1 = cy + forwardY / 2.0;
+        double x2 = cx + forwardX;
+        double y2 = cy + forwardY;
+
+        panelsField.moveCursor(x1, y1);
+        panelsField.line(x2, y2);
+    }
+
+    /**
+     * This draws a robot as a rotated rectangle at a specified Pose. The heading is represented as a line.
+     *
+     * @param pose the Pose to draw the robot at
+     */
+    public static void drawBlockRobot(Pose pose) {
+        drawBlockRobot(pose, robotLook);
+    }
+
+    public static void drawBlockRobot(Pose botPose, Pose mt2Pose) {
+        drawBlockRobot(botPose, robotLook);
+        drawBlockRobot(mt2Pose, mt2Look);
+    }
+
+    public static void drawBlockRobot(Pose botPose, Pose mt2Pose, Pose mt1Pose) {
+        drawBlockRobot(botPose, mt2Pose);
+        drawBlockRobot(mt1Pose, mt1Look);
     }
 
     /**

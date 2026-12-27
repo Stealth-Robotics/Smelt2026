@@ -50,6 +50,14 @@ public class CameraSubsystem extends StealthSubsystem
 
     private boolean areTagsVisible = false;
 
+    private Pipeline pipeline;
+
+    // Snapshot updated once per periodic() so all subsystems see the same frame
+    private LLResult lastResult = null;
+    private boolean lastResultValid = false;
+    private double lastTaDistance = 0;
+    private int lastFiducialCount = 0;
+
     /**
      * Lookup table mapping tag visibility bitmask (0 to 15) to offset in tag-spacing units.
      * This is for limelight "smart" grouping of AprilTags as the aimpoint will shift base on tags seen
@@ -66,7 +74,7 @@ public class CameraSubsystem extends StealthSubsystem
             -7.4,           // 8: {3} -> target center is 1.5 spacings left
             0.0,            // 9: {0,3}
             -2.5,           // 10: {1,3}
-            0.0,           // 11: {0,1,3}
+            0.0,            // 11: {0,1,3}
             -5.5,           // 12: {2,3}
             -0.0,          // 13: {0,2,3}
             -2.2,           // 14: {1,2,3}
@@ -80,35 +88,55 @@ public class CameraSubsystem extends StealthSubsystem
     public CameraSubsystem (HardwareMap hardwareMap){
         limelight = hardwareMap.get(Limelight3A.class, NAME);
         // setPollRate must be called before start
-        limelight.setPollRateHz(250);
+        limelight.setPollRateHz(120);
         limelight.start();
         limelight.pipelineSwitch(Pipeline.RED_AUDIENCE.id);
+        pipeline = Pipeline.RED_AUDIENCE;
     }
 
     /**
-     * Gets the last valid result received from the Limelight within that last 40ms
-     * @return The last valid result received from the Limelight or null
+     * Gets the snapshot of the Limelight result captured during the current {@link #periodic()} call.
+     * @return The cached LLResult for this loop, or null if none has been captured yet
      */
     @Nullable
     public LLResult getLastResult() {
-        // TODO: Do we want to add averaging and standard deviation?
-        return limelight.getLatestResult();
+        return lastResult;
+    }
+
+    public boolean isLastResultValid() {
+        return lastResultValid;
+    }
+
+    public double getLastTaDistance() {
+        return lastTaDistance;
+    }
+
+    public int getLastFiducialCount() {
+        return lastFiducialCount;
     }
 
     @Override
     public void periodic(){
-        LLResult result = getLastResult();
+        LLResult latest = limelight.getLatestResult();
+        if (latest != lastResult) {
+            lastResult = latest;
+            lastResultValid = lastResult != null && lastResult.isValid();
+            if (lastResultValid) {
+                lastTaDistance = calcGoalDistanceByTa(lastResult);
+                List<LLResultTypes.FiducialResult> fiducials = lastResult.getFiducialResults();
+                lastFiducialCount = fiducials != null ? fiducials.size() : 0;
+            } else {
+                lastTaDistance = 0;
+                lastFiducialCount = 0;
+            }
+        }
+
         telemetry.addData("Pipeline:", getCurrentPipeline());
         telemetry.addData("Aiming Primary Camera:", cameraToggle);
-        if (result != null && result.isValid()) {
+        if (lastResultValid) {
             areTagsVisible = true;
 
-            telemetry.addData("Tags:", getTagIds(result));
-//            Pose pose = limelightToPedroPose(result.getBotpose());
-//            telemetry.addData("Camera Pose: ",  "X: %.2f, Y:%.2f, Z:%.2f", pose.x(),pose.y(), Math.toDegrees(pose.heading()));
-//            pose = toPedroPose(result.getBotpose_MT2());
-//            telemetry.addData("Camera MT2 Pose","X: %.2f, Y:%.2f, Z:%.2f", pose.x(),pose.y(), Math.toDegrees(pose.heading()));
-//            telemetry.addData("MT2 Distance to Target", "%.2f", Targets.getDistanceToTarget(pose));
+            telemetry.addData("Tags:", getTagIds(lastResult));
 
         } else {
             areTagsVisible = false;
@@ -118,22 +146,22 @@ public class CameraSubsystem extends StealthSubsystem
 
     /**
      * Determines if the result is good enough to be used for distance calculation
-     * @param result The LLResult from Limelight
      * @return distance in inches or 0 if not good enough
      */
 
-    public double getValidCamDistance(@Nullable LLResult result) {
+    public double getValidCamDistance() {
         if (!cameraToggle) return 0;
-        if (result != null && result.isValid()) {
-            double distance = calcGoalDistanceByTa(result);
-            if ((result.getFiducialResults().size() >= Targets.MIN_FIDUCIAL_COUNT
-                    && distance < Targets.MAX_CAM_DISTANCE)
-                    || !PoseTracker.isPoseValid()) {
-                return distance;
-            }
+        if (lastResultValid && ((lastFiducialCount >= Targets.MIN_FIDUCIAL_COUNT
+                && lastTaDistance < Targets.MAX_CAM_DISTANCE)
+                || !PoseTracker.isPoseValid())) {
+            return lastTaDistance;
         }
 
         return 0;
+    }
+
+    public boolean isCameraEnabled() {
+        return cameraToggle;
     }
 
     public void setCameraToggle(boolean toggle) {
@@ -187,7 +215,7 @@ public class CameraSubsystem extends StealthSubsystem
      * @return The current {@link Pipeline}.
      */
     public Pipeline getCurrentPipeline() {
-        return Pipeline.values()[limelight.getStatus().getPipelineIndex()];
+        return pipeline;
     }
 
     /**
@@ -202,6 +230,7 @@ public class CameraSubsystem extends StealthSubsystem
         }
 
         limelight.pipelineSwitch(pipeline.id);
+        this.pipeline = pipeline;
     }
 
     /**
@@ -209,10 +238,13 @@ public class CameraSubsystem extends StealthSubsystem
      * @param result The LLResult from Limelight
      * @return distance in inches
      */
-    public static double calcGoalDistanceByTa(LLResult result) {
+    private static double calcGoalDistanceByTa(LLResult result) {
         double ta = getAverageTa(result);
+        double ta2 = ta * ta;
+        double ta3 = ta2 * ta;
+        double ta4 = ta2 * ta2;
 
-        double distance = 112.8561 - 29484.76 * ta + 5687858.0 * Math.pow(ta, 2) - 582954800.0 * Math.pow(ta, 3) + 24568860000.0 * Math.pow(ta, 4);
+        double distance = 112.8561 - 29484.76 * ta + 5687858.0 * ta2 - 582954800.0 * ta3 + 24568860000.0 * ta4;
         return Math.round(distance * 10) / 10.0; // round to 1 decimal places)
     }
 
@@ -223,19 +255,18 @@ public class CameraSubsystem extends StealthSubsystem
      * 1) Imbalanced AprilTag grouping (hive center offset)
      * 2) Physical camera offset (4.5 inches left of shooter)
      *
-     * @param result The LLResult from Limelight.
      * @return The corrected tx angle for the shooter.
      */
-    public double getAdjustedTx(@Nullable LLResult result) {
-        if (result == null || !result.isValid()) {
+    public double getAdjustedTx() {
+        if (lastResult == null || !lastResult.isValid()) {
             return 0.0;
         }
 
-        double hiveGroupOffset = getAimingOffsetDegrees(result);
+        double hiveGroupOffset = getAimingOffsetDegrees(lastResult);
         // telemetry.addData("Hive Group Offset", hiveGroupOffset);
-        double physicalOffset = getPhysicalCameraOffsetDegrees(result);
+        double physicalOffset = getPhysicalCameraOffsetDegrees(lastResult);
 
-        return result.getTx() + hiveGroupOffset + physicalOffset;
+        return lastResult.getTx() + hiveGroupOffset + physicalOffset;
     }
 
     /**
@@ -293,15 +324,11 @@ public class CameraSubsystem extends StealthSubsystem
         if (fiducials == null || fiducials.isEmpty()) {
             return 0.0;
         }
-        List<Double> areas = new ArrayList<>();
-        for (LLResultTypes.FiducialResult fr : fiducials) {
-            areas.add(fr.getTargetArea());
+        double sum = 0.0;
+        for (int i = 0, n = fiducials.size(); i < n; i++) {
+            sum += fiducials.get(i).getTargetArea();
         }
-        if (areas.isEmpty()) {
-            return 0.0;
-        }
-
-        return calculateAverage(areas);
+        return sum / fiducials.size();
     }
 
     /**

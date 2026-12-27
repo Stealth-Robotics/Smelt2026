@@ -5,7 +5,7 @@ import com.pedropathing.math.Pose;
 public class PoseTracker {
 
     private static boolean poseValid = false;
-    private static Pose lastAutoPose = null;
+    private static Pose lastPose = null;
 
     public static void setPose(Pose pose){
 
@@ -13,13 +13,13 @@ public class PoseTracker {
             return;
         }
 
-        lastAutoPose = pose;
+        lastPose = pose;
         poseValid = true;
     }
 
     public static Pose getPose(){
 
-        return lastAutoPose;
+        return lastPose;
     }
 
     public static boolean isPoseValid(){
@@ -27,7 +27,7 @@ public class PoseTracker {
     }
 
     public static void reset(){
-        lastAutoPose = null;
+        lastPose = null;
         poseValid = false;
     }
 

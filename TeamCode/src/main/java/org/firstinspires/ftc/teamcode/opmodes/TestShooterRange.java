@@ -5,14 +5,13 @@ import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.tools.Targets;
 
 
 public class TestShooterRange extends BioBuzzOpMode {
     private double hoodAngleAdd = 0;
-    private double rpmboost = 0;
+    private double rpmBoost = 0;
     private static final double[] hoodSteps = {0.1, 0.01, 0.001};
     private static final double[] rpmSteps = {100, 50, 25};
     private int stepIndex = 1;
@@ -70,13 +69,13 @@ public class TestShooterRange extends BioBuzzOpMode {
         });
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(() -> {
-            rpmboost += rpmSteps[stepIndex];
-            shooter.setBoostRpm(rpmboost);
+            rpmBoost += rpmSteps[stepIndex];
+            shooter.setBoostRpm(rpmBoost);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(() -> {
-            rpmboost -= rpmSteps[stepIndex];
-            shooter.setBoostRpm(rpmboost);
+            rpmBoost -= rpmSteps[stepIndex];
+            shooter.setBoostRpm(rpmBoost);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(robot.getStick()::toggleLight);
@@ -87,12 +86,12 @@ public class TestShooterRange extends BioBuzzOpMode {
     public Command printInfo() {
         return new RunCommand(() -> {
             telemetry.addData("Set Distance", shooter.getCustomDistance());
-            telemetry.addData("Camera Distance", CameraSubsystem.calcGoalDistanceByTa(robot.getCamera().getLastResult()));
+            telemetry.addData("Camera Distance", robot.getCamera().getLastTaDistance());
             telemetry.addData("Pose Distance", Targets.getDistanceToTarget(robot.getDrive().getPose()));
             telemetry.addData("Shooter Last RPM", shooter.getLastTargetRpm());
             telemetry.addData("Shooter RPM", shooter.getCurrentRpm());
             telemetry.addData("Step Value", "%.5f", rpmSteps[stepIndex]);
-            telemetry.addData("RPM Override", rpmboost);
+            telemetry.addData("RPM Override", rpmBoost);
             telemetry.addLine();
             telemetry.addData("Hood Angle", shooter.getHood().getAngle());
             telemetry.addData("Hood Position", shooter.getHood().getPosition());

@@ -1,16 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 
-import com.arcrobotics.ftclib.command.Command;
-import com.arcrobotics.ftclib.command.InstantCommand;
-import com.arcrobotics.ftclib.command.SequentialCommandGroup;
-import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.sparkfun.SparkFunLEDStick;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -19,6 +14,7 @@ import org.firstinspires.ftc.teamcode.tools.Drawing;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
 import org.firstinspires.ftc.teamcode.tools.LoopTimer;
 import org.firstinspires.ftc.teamcode.tools.Pipeline;
+import org.firstinspires.ftc.teamcode.tools.Targets;
 import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.StealthSubsystem;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
@@ -106,11 +102,11 @@ public class RobotSystem extends StealthSubsystem {
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(drive.toggleHoldModeCmd());
 
         // Reset the position to the Scoring side corner wall
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(drive.resetPositionCmd(false));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(drive.resetPositionCmd(false).andThen(runOnce(poseTimer::reset)));
         // Reset the position to the audience side corner wall
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(drive.resetPositionCmd(true) );
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(drive.resetShootPoseCmd(true));
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(drive.resetShootPoseCmd(false));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(drive.resetPositionCmd(true).andThen(runOnce(poseTimer::reset)));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(drive.resetShootPoseCmd(true).andThen(runOnce(poseTimer::reset)));
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(drive.resetShootPoseCmd(false).andThen(runOnce(poseTimer::reset)));
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(drive.setSlowMoCmd(true))
@@ -165,10 +161,11 @@ public class RobotSystem extends StealthSubsystem {
     @Override
     public void periodic(){
         loopTimer.update();
+        Pose drivePose = drive.getPose();
         // TODO: Panels drawing lib impacts loop time disable after testing
-        drawFull();
+        draw(drivePose);
 
-        updateCameraPipeline();
+        updateCameraPipeline(drivePose);
         updateDrivePosition();
 
 //        telemetry.addData("Alliance: ", Alliance.get());
@@ -183,19 +180,15 @@ public class RobotSystem extends StealthSubsystem {
             telemetry.addData("Last Pose update", poseTimer.seconds());
         }
 
-       Pose pose = drive.getPose();
-        telemetry.addData("Drive Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
-//        Velocity velocity = drive.getFollower().velocity();
-//        double linearSpeed = Math.hypot(velocity.vx, velocity.vy); // inches per second
-//        double angularSpeed = Math.abs(velocity.omega);            // radians per second
-//        telemetry.addData("Velocity", "Linear: %.2f, Angular: %.2f", linearSpeed, Math.toDegrees(angularSpeed));
-//
+
         LLResult result = camera.getLastResult();
         if (result != null && result.isValid()){
-            pose = CameraSubsystem.toPedroPose(result.getBotpose());
-            telemetry.addData("Camera Pose: ", "X: %.2f, Y:%.2f, Z:%.2f", pose.x(),pose.y(), Math.toDegrees(pose.heading()));
-//            pose = CameraSubsystem.toPedroPose(result.getBotpose_MT2());
-//            telemetry.addData("Mega Tag 2", "X: %.2f, Y:%.2f, Z:%.2f", pose.x(),pose.y(), Math.toDegrees(pose.heading()));
+           double botDist = Targets.getDistanceToTarget(drivePose);
+            telemetry.addData("Target Distance",
+                    "Bot %.2f -  Ta %.2f = %.2f",
+                    botDist,
+                    camera.getLastTaDistance(),
+                    botDist - camera.getLastTaDistance());
         }
     }
 
@@ -263,7 +256,7 @@ public class RobotSystem extends StealthSubsystem {
         double angularSpeed = Math.abs(velocity.omega);            // radians per second
         // TODO: determine thresholds for when the robot is considered "slow enough"
         final double maxLinearSpeed = 4.0;
-        final double maxAngularSpeed = Math.toRadians(10);
+        final double maxAngularSpeed = Math.toRadians(5);
 
         if (linearSpeed > maxLinearSpeed || angularSpeed > maxAngularSpeed) {
             return;
@@ -274,7 +267,7 @@ public class RobotSystem extends StealthSubsystem {
         if (camera.isCamPoseValid(result)){
             assert result != null;
             // TODO: decide to use MT2 or MT1 to update position
-            drive.updatePosition(CameraSubsystem.toPedroPose(result.getBotpose_MT2()));
+            drive.updatePosition(CameraSubsystem.toPedroPose(result.getBotpose()));
             poseTimer.reset();
         }
     }
@@ -283,11 +276,10 @@ public class RobotSystem extends StealthSubsystem {
      * Updates the camera pipeline based on the robot's current pose.
      * Assumes the drive subsystem's follower is initialized.
      */
-    public void updateCameraPipeline() {
-        Pose cuPose = drive.getFollower().pose();
-        camera.updateRobotOrientation(cuPose.heading());
+    public void updateCameraPipeline(Pose drivePose) {
+        camera.updateRobotOrientation(drivePose.heading());
 
-        boolean isAudienceSide = cuPose.y() < FieldConstants.FIELD_Y_CENTER;
+        boolean isAudienceSide = drivePose.y() < FieldConstants.FIELD_Y_CENTER;
         Pipeline pipeline = Alliance.isBlue()
                 ? (isAudienceSide ? Pipeline.BLUE_AUDIENCE : Pipeline.BLUE_SCORE)
                 : (isAudienceSide ? Pipeline.RED_AUDIENCE : Pipeline.RED_SCORE);
@@ -295,7 +287,7 @@ public class RobotSystem extends StealthSubsystem {
         camera.setPipeline(pipeline);
     }
 
-    private void draw() {
+    private void draw(Pose drivePose) {
         try {
             LLResult result = camera.getLastResult();
             Pose mt1Pose = null;
@@ -305,7 +297,7 @@ public class RobotSystem extends StealthSubsystem {
                mt1Pose = CameraSubsystem.toPedroPose(result.getBotpose());
             }
 
-            Drawing.drawRobot(drive.getFollower().pose(), mt2Pose, mt1Pose);
+            Drawing.drawBlockRobot(drivePose, mt2Pose, mt1Pose);
             Drawing.sendPacket();
         } catch (Exception e) {
             throw new RuntimeException("Drawing failed " + e);

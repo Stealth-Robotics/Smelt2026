@@ -7,6 +7,7 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.opmodes.BioBuzzOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.CameraSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.HarvesterSubsystem;
@@ -14,8 +15,6 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
 import org.firstinspires.ftc.teamcode.tools.PoseTracker;
-import org.firstinspires.ftc.teamcode.opmodes.BioBuzzOpMode;
-import org.stealthrobotics.library.Alliance;
 
 public class BioBuzzAutos extends BioBuzzOpMode {
 
@@ -52,12 +51,6 @@ public class BioBuzzAutos extends BioBuzzOpMode {
     @Override
     public void whileWaitingToStart() {
         super.whileWaitingToStart();
-        robot.updateCameraPipeline();
-        Pose pose = drive.getPose();
-
-        telemetry.addData("Alliance", Alliance.get());
-        telemetry.addData("Camera Pipeline", robot.getCamera().getCurrentPipeline());
-        telemetry.addData("Current Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
     }
 
     private static final long SHOOT_WAIT_TIME = 2000;
@@ -65,7 +58,6 @@ public class BioBuzzAutos extends BioBuzzOpMode {
     @Override
     public void opModeEnded() {
         super.opModeEnded();
-        PoseTracker.setPose(follower.pose());
     }
 
     @Override

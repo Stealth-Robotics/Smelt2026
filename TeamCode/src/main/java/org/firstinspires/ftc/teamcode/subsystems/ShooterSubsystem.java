@@ -5,7 +5,6 @@ import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.controller.PIDFController;
 import com.arcrobotics.ftclib.util.InterpLUT;
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -35,7 +34,7 @@ public class ShooterSubsystem extends StealthSubsystem {
             0.002,
             0.0,
             0.00002,
-            0.000213
+            0.000215
     );
 
     private double baseKf = shooterPid.getF();
@@ -43,10 +42,10 @@ public class ShooterSubsystem extends StealthSubsystem {
     /** Adjust for lower voltage compensation boost */
     private static final double KF_SCALER = 0.8;
 
-    /** Motor 1 is right side on control hub. */
+    /** Motor 1 right motor port 1 control hub. */
     private final DcMotorEx shooterMotor1;
 
-    /** Motor 2 is left side on expansion hub. */
+    /** Motor 2 Left motor port 0 control hub. */
     private final DcMotorEx shooterMotor2;
 
     /** Ticks per revolution for the motor. */
@@ -106,7 +105,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     private final double NOMINAL_VOLTAGE = 13.0;
     private double lastVoltage = NOMINAL_VOLTAGE;
     private final ElapsedTime voltageTimer = new ElapsedTime();
-    private static final double VOLTAGE_ELAPSE_TIME = 10;
+    private static final double VOLTAGE_ELAPSE_TIME = 50;
 
     private final InterpLUT rangeToRpm;
 
@@ -141,6 +140,8 @@ public class ShooterSubsystem extends StealthSubsystem {
     // only used for auto-tuning PIDF
     private boolean tuning = false;
 
+    //private LoopTimer shooterTimer = new LoopTimer("Shooter Loop");
+
     /**
      * Constructs a new DmShooterSubsystem.
      *
@@ -171,22 +172,27 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     @Override
     public void periodic() {
-
         // Update the distance
+        //shooterTimer.reset();
         updateRpm();
+
         if (tuning){
             setPower(shooterPid.calculate(getCurrentRpm()));
             return;
         }
 
-        updateDistance();
+        if (shootState != ShootState.NOT_SHOOTING) {
+            updateDistance();
+        }
 
         if (shootState == ShootState.SHOOTING) {
             shootError = getCurrentRpm() - getTargetRpm();
         } else {
             shootError = 0;
         }
+
         telemetry.addData("Shoot Error", shootError);
+
         // if we are shooting or waiting to shoot
         if (isActiveShot()) {
             // Do not run the intake/transfer until the shooter is ready
@@ -230,50 +236,44 @@ public class ShooterSubsystem extends StealthSubsystem {
 
         telemetry.addData("Shoot Override", useShotOverride);
         telemetry.addData("Toggle Velocity Stop", useVelocityTolerance);
+        if (boostRpm != 0) {
+            telemetry.addData("Boost RPM", boostRpm);
+        }
+
+        //shooterTimer.update();
     }
 
     /**
      * Updates the distance to the goal based on the camera's results, the robot's pose, or a custom distance.
      */
     private void updateDistance() {
-
-        CameraSubsystem camera = robot.getCamera();
-        LLResult result = robot.getCamera().getLastResult();
-
-        if (boostRpm != 0) {
-            telemetry.addData("Boost RPM", "%.2f", boostRpm);
-        }
-
-        double lastBotPoseDistance = Targets.getDistanceToTarget(robot.getDrive().getPose());
-        double lastCameraDistance = camera.getValidCamDistance(result);
         String keyName;
-        // Check if we are using custom distance
+        // Check if we are using custom distance first to skip camera/pose work
         if (customDistance != 0 && useCustomDistance) {
             lastDistance = customDistance;
             keyName = "Custom Distance";
-        } else if (lastCameraDistance > 0) {
-            // Only use camera distance if it is good
-            lastDistance = lastCameraDistance;
-            keyName = "Camera Distance";
-        } else if (PoseTracker.isPoseValid()) {
-            // Use robot pose when not getting good camera data
-            lastDistance = lastBotPoseDistance;
-            keyName = "Bot Pose Distance";
-        } else if (result != null && result.isValid()){
-            // Last ditch effort to get a valid angle on target by using any camera result
-            lastDistance = CameraSubsystem.calcGoalDistanceByTa(result);
-            keyName = "Weak Camera Distance";
-        }else {
-            lastDistance = DEFAULT_SHOOT_DISTANCE;
-            keyName = "Default Distance!";
+        } else {
+            CameraSubsystem camera = robot.getCamera();
+            double validCamDistance = camera.getValidCamDistance();
+            if (validCamDistance > 0) {
+                // Only use camera distance if it is good
+                lastDistance = validCamDistance;
+                keyName = "Camera Distance";
+            } else if (PoseTracker.isPoseValid()) {
+                // Use robot pose only when not getting good camera data
+                lastDistance = Targets.getDistanceToTarget(robot.getDrive().getPose());
+                keyName = "Bot Pose Distance";
+            } else if (camera.isLastResultValid()) {
+                // Last ditch effort to get a valid angle on target by using any camera result
+                lastDistance = camera.getLastTaDistance();
+                keyName = "Weak Camera Distance";
+            } else {
+                lastDistance = DEFAULT_SHOOT_DISTANCE;
+                keyName = "Default Distance!";
+            }
         }
 
-        // TODO: remove most of these for competition
-        telemetry.addData(keyName, "%.2f", lastDistance);
-
-        if (lastBotPoseDistance > 0 && lastCameraDistance > 0)
-            telemetry.addData("Delta Distance", "Bot %.2f -  Cam %.2f = %.2f",
-                    lastBotPoseDistance, lastCameraDistance, lastBotPoseDistance - lastCameraDistance);
+        telemetry.addData(keyName, lastDistance);
     }
 
     /**
@@ -375,7 +375,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         }
 
         if (shootState == ShootState.SHOOTING) {
-            return  useVelocityTolerance ? Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP : true;
+            return !useVelocityTolerance || Math.abs(currentRpm - targetRpm) < VELOCITY_TOLERANCE_STOP;
         }
 
         double curMs = shootTimer.milliseconds();
@@ -415,7 +415,7 @@ public class ShooterSubsystem extends StealthSubsystem {
      */
     public void setController(double kp, double ki, double kd, double kf) {
         baseKf = kf;
-       shooterPid.setPIDF(kp, ki, kd, kf);
+        shooterPid.setPIDF(kp, ki, kd, kf);
     }
 
     public PIDFController getShooterPid() {
@@ -719,20 +719,6 @@ public class ShooterSubsystem extends StealthSubsystem {
                 .andThen(stopShootCmd());
     }
 
-    /**
-     * Puts the shooter motors in to float (AKA pre-spin)
-     */
-    public Command startFloatCmd() {
-        return runOnce(()-> setFloatPower(FLOAT_DEFAULT_POWER));
-    }
-
-    /**
-     * Turns off float mode
-     */
-    public Command stopFloatCmd() {
-        return runOnce(()-> setFloatPower(0));
-    }
-
     public Command toggleShotOverride() {
         return runOnce(()-> useShotOverride = !useShotOverride);
     }
@@ -740,18 +726,4 @@ public class ShooterSubsystem extends StealthSubsystem {
     public Command toggleVelocityStop() {
         return runOnce(()-> useVelocityTolerance = !useVelocityTolerance);
     }
-
-    public void setUnjam(boolean run) {
-        if (run) {
-            shooterMotor1.setPower(1);
-            shooterMotor2.setPower(1);
-        }
-        else {
-            shooterMotor1.setPower(0);
-            shooterMotor2.setPower(0);
-        }
-
-    }
-
-
 }

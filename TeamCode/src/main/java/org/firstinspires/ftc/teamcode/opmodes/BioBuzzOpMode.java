@@ -5,9 +5,11 @@ import android.os.SystemClock;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.subsystems.RobotSystem;
-import org.firstinspires.ftc.teamcode.tools.Drawing;
+import org.firstinspires.ftc.teamcode.tools.PoseTracker;
+import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
 
 /**
@@ -30,13 +32,13 @@ public class BioBuzzOpMode extends StealthOpMode {
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
         robot = new RobotSystem(hardwareMap, driver, operator);
-        robot.getStick().setCylonLed(20);
+        robot.getStick().setCylonLed(15);
     }
 
     @Override
     public void opModeEnded() {
+        PoseTracker.setPose(robot.getDrive().getPose());
         super.opModeEnded();
-        //robot.getStick().setNiftyLed(0);
         robot.getStick().setOffNiftyLed();
         robot.getStick().periodic();
         SystemClock.sleep(51);
@@ -50,11 +52,20 @@ public class BioBuzzOpMode extends StealthOpMode {
     public void onStart() {
         super.onStart();
        // robot.getStick().setNiftyLed(31);
+
     }
 
     @Override
     public void whileWaitingToStart() {
         super.whileWaitingToStart();
+        Pose pose = robot.getDrive().getPose();
+        robot.updateCameraPipeline(pose);
+
+        telemetry.addData("Alliance", Alliance.get());
+        telemetry.addData("Camera Pipeline", robot.getCamera().getCurrentPipeline());
+        telemetry.addData("Stored Pose Valid", PoseTracker.isPoseValid());
+        telemetry.addData("Current Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
         robot.getStick().periodic();
+
     }
 }

@@ -331,7 +331,7 @@ public class CameraSubsystem extends StealthSubsystem
      * @param result The LLResult
      * @return The average Ta value
      */
-    private static double getAverageTa(@Nullable LLResult result) {
+    public static double getAverageTa(@Nullable LLResult result) {
         if (result == null || !result.isValid()) {
             return 0.0;
         }

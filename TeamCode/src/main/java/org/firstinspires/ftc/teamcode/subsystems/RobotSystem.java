@@ -164,7 +164,9 @@ public class RobotSystem extends StealthSubsystem {
         // update the camera only once per loop
         camera.updateRobotOrientation(drivePose.heading());
         camera.update();
+
         // TODO: Panels drawing lib impacts loop time disable after testing
+        telemetry.addData("Raw Ta", CameraSubsystem.getAverageTa(camera.getLastResult()));
         draw(drivePose);
 
         updateCameraPipeline(drivePose);

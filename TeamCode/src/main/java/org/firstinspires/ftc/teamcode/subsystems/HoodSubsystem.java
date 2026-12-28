@@ -56,8 +56,10 @@ public class HoodSubsystem extends StealthSubsystem {
      */
     public double getAngle (){
         double x = hoodServo.getPosition();
+        double x2 = x * x;
+        double x3 = x2 * x;
         // y = -2.155805 + 53.68261 *x +  8.006494*x^2 - 16.64962*x^3
-        return -2.155805 + 53.68261 * x + 8.006494 * Math.pow(x, 2) -16.64962 * Math.pow(x, 3);
+        return -2.155805 + 53.68261 * x + 8.006494 * x2 - 16.64962 * x3;
     }
 
     /**
@@ -66,8 +68,10 @@ public class HoodSubsystem extends StealthSubsystem {
      * @return The position of the hood as a servo position.
      */
     public double degreesToPosition (double x) {
+        double x2 = x * x;
+        double x3 = x2 * x;
         //  y = 0.03982093 + 0.01858484*x - 0.00005722867*x^2 + 0.00000253604*x^3
-        return 0.03982093 + 0.01858484 * x - 0.00005722867 * Math.pow(x, 2) + 0.00000253604 * Math.pow(x, 3);
+        return 0.03982093 + 0.01858484 * x - 0.00005722867 * x2 + 0.00000253604 * x3;
     }
 
     /**

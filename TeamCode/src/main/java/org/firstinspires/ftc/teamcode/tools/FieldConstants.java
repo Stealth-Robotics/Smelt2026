@@ -44,7 +44,7 @@ public class FieldConstants {
 
     /**
      * These allow for resetting against the wall while aimed at a hive
-     * Should be center of tile not center of hive
+     * Should be center of tile not
      */
     public static final Pose RED_SCORE_SHOOT_HIVE = new Pose(
             FieldConstants.FIELD_X_CENTER - 12,

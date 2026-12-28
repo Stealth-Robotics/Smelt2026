@@ -62,7 +62,7 @@ public class BioBuzzAutos extends BioBuzzOpMode {
 
     @Override
     public void updateStorage() {
-        PoseTracker.setPose(follower.pose());
+        PoseTracker.setPose(drive.getPose());
     }
 
     public Command shootSequenceCmd(){

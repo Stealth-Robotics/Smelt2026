@@ -69,6 +69,9 @@ public class DriveSubsystem extends StealthSubsystem
 
     private double lastTxDelta = 100;
 
+    private Pose lastPose = null;
+    private Velocity lastVelocity = null;
+
     //private final LoopTimer loopTimer = new LoopTimer("Drive Loop Time");
 
 
@@ -106,7 +109,6 @@ public class DriveSubsystem extends StealthSubsystem
             drive(powers);
         }
 
-        follower.update();
         //loopTimer.update();
     }
 
@@ -138,7 +140,7 @@ public class DriveSubsystem extends StealthSubsystem
 
         return robotCentric ?
                 new DrivePowers(forwardPow, strafePow, rotatePow) :
-                ManualDrive.fieldCentric(forwardPow, strafePow, rotatePow, follower.pose().heading());
+                ManualDrive.fieldCentric(forwardPow, strafePow, rotatePow, getPose().heading());
     }
 
     /**
@@ -220,14 +222,6 @@ public class DriveSubsystem extends StealthSubsystem
      */
     public PIDFController getAimController() {
         return headingController;
-    }
-
-    /**
-     * Gets the current pose of the robot
-     * @return The current pose of the robot
-     */
-    public Pose getPose() {
-        return follower.pose();
     }
 
     /**
@@ -386,7 +380,7 @@ public class DriveSubsystem extends StealthSubsystem
      * @param rotate rotation power
      */
     public void drive(double forward, double strafe, double rotate){
-        follower.manual(new com.pedropathing.drivetrain.DrivePowers(forward, strafe, rotate));
+        follower.manual(new DrivePowers(forward, strafe, rotate));
     }
 
     /**
@@ -398,6 +392,31 @@ public class DriveSubsystem extends StealthSubsystem
     }
 
     /**
+     * Gets the last pose of the robot
+     * @return The current pose of the robot
+     */
+    public Pose getPose() {
+        return lastPose;
+    }
+
+    /**
+     * Gets the last Velocity vectors of the robot
+     * @return Velocity of the robot (movement)
+     */
+    public Velocity getVelocity() {
+        return lastVelocity;
+    }
+
+    /**
+     * Called by RobotSystem periodic to have a single point to update position data.
+     */
+    public void update() {
+        follower.update();
+        lastPose = follower.pose();
+        lastVelocity = follower.velocity();
+    }
+
+    /**
      * Updates the robot's position based on the provided pose.
      * prevents the robot from moving due to hold mode
      * @param pose the new pose to update to
@@ -405,12 +424,9 @@ public class DriveSubsystem extends StealthSubsystem
     public void updatePosition(Pose pose) {
         boolean oldHold = isHoldMode();
         setHoldMode(false);
-        follower.update();
-
         follower.setPose(pose);
-        // This keeps the robot from moving during the update
+        // This keeps the robot from moving after the update
         drive(0, 0, 0);
-        follower.update();
         PoseTracker.setPose(pose);
         setHoldMode(oldHold);
     }

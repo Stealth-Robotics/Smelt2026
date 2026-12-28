@@ -61,16 +61,14 @@ public class RobotSystem extends StealthSubsystem {
         Drawing.init();
         
         camera = new CameraSubsystem(hardwareMap);
+        drive = new DriveSubsystem(hardwareMap, this);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         gateSubsystem = new GateSubsystem(hardwareMap);
-        drive = new DriveSubsystem(hardwareMap, this);
         shooter = new ShooterSubsystem(hardwareMap, this);
         harv = new HarvesterSubsystem(hardwareMap);
         light = new LightSubsystem(hardwareMap);
         this.driver = driver;
         this.operator = operator;
-
-
     }
 
     public LightSubsystem getStick(){
@@ -161,7 +159,11 @@ public class RobotSystem extends StealthSubsystem {
     @Override
     public void periodic(){
         loopTimer.update();
+        drive.update();
         Pose drivePose = drive.getPose();
+        // update the camera only once per loop
+        camera.updateRobotOrientation(drivePose.heading());
+        camera.update();
         // TODO: Panels drawing lib impacts loop time disable after testing
         draw(drivePose);
 
@@ -176,10 +178,7 @@ public class RobotSystem extends StealthSubsystem {
         telemetry.addData("Position Updates", updatePose);
 
         // TODO: remove for COMP
-        if (updatePose) {
-            telemetry.addData("Last Pose update", poseTimer.seconds());
-        }
-
+        telemetry.addData("Last Pose update", poseTimer.seconds());
 
         LLResult result = camera.getLastResult();
         if (result != null && result.isValid()){
@@ -251,7 +250,7 @@ public class RobotSystem extends StealthSubsystem {
         }
 
         // Check if the robot is moving too much
-        Velocity velocity = drive.getFollower().velocity();
+        Velocity velocity = drive.getVelocity();
         double linearSpeed = Math.hypot(velocity.vx, velocity.vy); // inches per second
         double angularSpeed = Math.abs(velocity.omega);            // radians per second
         // TODO: determine thresholds for when the robot is considered "slow enough"
@@ -277,8 +276,6 @@ public class RobotSystem extends StealthSubsystem {
      * Assumes the drive subsystem's follower is initialized.
      */
     public void updateCameraPipeline(Pose drivePose) {
-        camera.updateRobotOrientation(drivePose.heading());
-
         boolean isAudienceSide = drivePose.y() < FieldConstants.FIELD_Y_CENTER;
         Pipeline pipeline = Alliance.isBlue()
                 ? (isAudienceSide ? Pipeline.BLUE_AUDIENCE : Pipeline.BLUE_SCORE)

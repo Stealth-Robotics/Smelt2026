@@ -27,6 +27,7 @@ public class Constants {
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.powerThreshold.set(0.015);
     });
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {

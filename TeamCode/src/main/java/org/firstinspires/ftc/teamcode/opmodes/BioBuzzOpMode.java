@@ -22,6 +22,9 @@ public class BioBuzzOpMode extends StealthOpMode {
     protected GamepadEx operator;
     protected RobotSystem robot;
 
+    /**
+     * Called when the Init button is pressed
+     */
     @Override
     public void initialize() {
         StealthOpMode.telemetry = new JoinedTelemetry(
@@ -35,9 +38,12 @@ public class BioBuzzOpMode extends StealthOpMode {
         robot.getStick().setCylonLed(15);
     }
 
+    /**
+     * Called once at the end of the OpMode
+     */
     @Override
     public void opModeEnded() {
-        PoseTracker.setPose(robot.getDrive().getPose());
+        PoseTracker.setPose(robot.getDrive().getFollower().pose());
         super.opModeEnded();
         robot.getStick().setOffNiftyLed();
         robot.getStick().periodic();
@@ -48,6 +54,9 @@ public class BioBuzzOpMode extends StealthOpMode {
         robot.getStick().periodic();
     }
 
+    /**
+     * Called once when the start button is pressed
+     */
     @Override
     public void onStart() {
         super.onStart();
@@ -55,17 +64,25 @@ public class BioBuzzOpMode extends StealthOpMode {
 
     }
 
+    /**
+     * Continuously called while in the waiting to start state (after init before start)
+     */
     @Override
     public void whileWaitingToStart() {
         super.whileWaitingToStart();
-        Pose pose = robot.getDrive().getPose();
-        robot.updateCameraPipeline(pose);
-
-        telemetry.addData("Alliance", Alliance.get());
-        telemetry.addData("Camera Pipeline", robot.getCamera().getCurrentPipeline());
-        telemetry.addData("Stored Pose Valid", PoseTracker.isPoseValid());
-        telemetry.addData("Current Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
         robot.getStick().periodic();
+        robot.getDrive().update();
+        telemetry.addData("Alliance", Alliance.get());
+        telemetry.addData("Stored Pose Valid", PoseTracker.isPoseValid());
+
+        Pose pose = robot.getDrive().getPose();
+        if(pose == null) {
+            return;
+        }
+
+        robot.updateCameraPipeline(pose);
+        telemetry.addData("Camera Pipeline", robot.getCamera().getCurrentPipeline());
+        telemetry.addData("Current Pose", "Tx: %.2f, Ty: %.2f, Z: %.2f", pose.x(), pose.y(),  Math.toDegrees(pose.heading()));
 
     }
 }

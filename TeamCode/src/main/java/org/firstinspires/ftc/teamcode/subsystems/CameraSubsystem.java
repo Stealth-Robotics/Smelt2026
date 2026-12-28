@@ -36,7 +36,7 @@ public class CameraSubsystem extends StealthSubsystem
     private static final double LL_ANGLE_DELTA = 90;
 
     /** How many degrees back the Limelight is rotated from perfectly vertical. */
-    private static final double LIMELIGHT_MOUNT_ANGLE_DEGREES = 40;
+    private static final double LIMELIGHT_MOUNT_ANGLE_DEGREES = 44.4;
 
     /** Distance from the center of the Limelight lens to the floor, in inches. */
     private static final double LIMELIGHT_FLOOR_HEIGHT_INCHES = 11;
@@ -88,14 +88,14 @@ public class CameraSubsystem extends StealthSubsystem
     public CameraSubsystem (HardwareMap hardwareMap){
         limelight = hardwareMap.get(Limelight3A.class, NAME);
         // setPollRate must be called before start
-        limelight.setPollRateHz(120);
+        limelight.setPollRateHz(90);
         limelight.start();
         limelight.pipelineSwitch(Pipeline.RED_AUDIENCE.id);
         pipeline = Pipeline.RED_AUDIENCE;
     }
 
     /**
-     * Gets the snapshot of the Limelight result captured during the current {@link #periodic()} call.
+     * Gets the snapshot of the Limelight result captured during the current {@link #update()} call.
      * @return The cached LLResult for this loop, or null if none has been captured yet
      */
     @Nullable
@@ -103,24 +103,39 @@ public class CameraSubsystem extends StealthSubsystem
         return lastResult;
     }
 
+    /**
+     * Gets if the last LLResult was valid
+     * @return true for valid otherwise false
+     */
     public boolean isLastResultValid() {
         return lastResultValid;
     }
 
+    /**
+     * Gets the last TaDistance that was calculated
+     * @return 0 for not valid
+     */
     public double getLastTaDistance() {
         return lastTaDistance;
     }
 
+    /**
+     * Gets the last Fiducial Count
+     * @return 0 for none > 0 for some
+     */
     public int getLastFiducialCount() {
         return lastFiducialCount;
     }
 
-    @Override
-    public void periodic(){
+    /**
+     * Called by RobotSystem periodic to refresh the cached Limelight snapshot.
+     */
+    public void update() {
         LLResult latest = limelight.getLatestResult();
         if (latest != lastResult) {
             lastResult = latest;
             lastResultValid = lastResult != null && lastResult.isValid();
+            areTagsVisible = lastResultValid;
             if (lastResultValid) {
                 lastTaDistance = calcGoalDistanceByTa(lastResult);
                 List<LLResultTypes.FiducialResult> fiducials = lastResult.getFiducialResults();
@@ -130,16 +145,17 @@ public class CameraSubsystem extends StealthSubsystem
                 lastFiducialCount = 0;
             }
         }
+    }
 
+    /**
+     * called once per loop currently just does some logging
+     */
+    @Override
+    public void periodic(){
         telemetry.addData("Pipeline:", getCurrentPipeline());
-        telemetry.addData("Aiming Primary Camera:", cameraToggle);
         if (lastResultValid) {
-            areTagsVisible = true;
-
             telemetry.addData("Tags:", getTagIds(lastResult));
-
         } else {
-            areTagsVisible = false;
             telemetry.addData("Tags:", "None");
         }
     }
@@ -151,7 +167,7 @@ public class CameraSubsystem extends StealthSubsystem
 
     public double getValidCamDistance() {
         if (!cameraToggle) return 0;
-        if (lastResultValid && ((lastFiducialCount >= Targets.MIN_FIDUCIAL_COUNT
+        if (lastResultValid && ((getLastFiducialCount() >= Targets.MIN_FIDUCIAL_COUNT
                 && lastTaDistance < Targets.MAX_CAM_DISTANCE)
                 || !PoseTracker.isPoseValid())) {
             return lastTaDistance;
@@ -182,7 +198,7 @@ public class CameraSubsystem extends StealthSubsystem
     public boolean isCamPoseValid(@Nullable LLResult result) {
         if (result != null && result.isValid()) {
             if (result.getFiducialResults().size() >= 3) {
-                Pose camPose = toPedroPose(result.getBotpose_MT2());
+                Pose camPose = toPedroPose(result.getBotpose());
                 double taDistance = calcGoalDistanceByTa(result);
                 double camDistance = Targets.getDistanceToTarget(camPose);
                 return Math.abs(taDistance - camDistance) < 1.5 && taDistance < 60 && taDistance > 35;

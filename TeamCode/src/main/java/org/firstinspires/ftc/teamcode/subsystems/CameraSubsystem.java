@@ -254,7 +254,7 @@ public class CameraSubsystem extends StealthSubsystem
      * @param result The LLResult from Limelight
      * @return distance in inches
      */
-    private static double calcGoalDistanceByTa(LLResult result) {
+    public static double calcGoalDistanceByTa(LLResult result) {
         double ta = getAverageTa(result);
         double ta2 = ta * ta;
         double ta3 = ta2 * ta;
@@ -264,6 +264,14 @@ public class CameraSubsystem extends StealthSubsystem
         return Math.round(distance * 10) / 10.0; // round to 1 decimal places)
     }
 
+    public static double calcDistanceByTaNew(LLResult result) {
+        double ta = getAverageTa(result);
+        double ta2 = ta * ta;
+        double ta3 = ta2 * ta;
+
+        double distance = 97.97022 - 16725.37 * ta + 1709677 * ta2 - 60607021 * ta3;
+        return Math.round(distance * 10) / 10.0; // round to 1 decimal places)
+    }
 
     /**
      * Gets the adjusted tx angle in degrees aimed directly from the shooter

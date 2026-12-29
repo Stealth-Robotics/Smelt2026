@@ -27,8 +27,8 @@ public class TestServo extends BioBuzzOpMode {
         stepIndex = 1;
         // Change Servo here to test different servos
         //servo = new GateSubsystem(hardwareMap).getServo();
-       // servo = new HarvesterSubsystem(hardwareMap).getServo();
-        servo = new HoodSubsystem(hardwareMap).getServo();
+        servo = new HarvesterSubsystem(hardwareMap).getServo();
+//        servo = new HoodSubsystem(hardwareMap).getServo();
         //servo = new SlabSubsystem(hardwareMap).getServo();
         servo.setPosition(position);
         configBindings();

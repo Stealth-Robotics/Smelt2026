@@ -9,7 +9,7 @@ public class StealthOp extends BioBuzzOpMode {
     public void initialize() {
         super.initialize();
         robot.configureBindings();
-        //robot.setUpdatePose(true);
+        robot.setUpdatePose(true);
     }
 
     @TeleOp(name = "TeleOp Blue Alliance", group = "A")

@@ -201,7 +201,7 @@ public class CameraSubsystem extends StealthSubsystem
                 Pose camPose = toPedroPose(result.getBotpose());
                 double taDistance = calcGoalDistanceByTa(result);
                 double camDistance = Targets.getDistanceToTarget(camPose);
-                return Math.abs(taDistance - camDistance) < 1.5 && taDistance < 60 && taDistance > 35;
+                return Math.abs(taDistance - camDistance) < 1.0 && taDistance < 60 && taDistance > 35;
             }
         }
 
@@ -254,17 +254,17 @@ public class CameraSubsystem extends StealthSubsystem
      * @param result The LLResult from Limelight
      * @return distance in inches
      */
+//    public static double calcGoalDistanceByOLDTa(LLResult result) {
+//        double ta = getAverageTa(result);
+//        double ta2 = ta * ta;
+//        double ta3 = ta2 * ta;
+//        double ta4 = ta2 * ta2;
+//
+//        double distance = 112.8561 - 29484.76 * ta + 5687858.0 * ta2 - 582954800.0 * ta3 + 24568860000.0 * ta4;
+//        return Math.round(distance * 10) / 10.0; // round to 1 decimal places)
+//    }
+
     public static double calcGoalDistanceByTa(LLResult result) {
-        double ta = getAverageTa(result);
-        double ta2 = ta * ta;
-        double ta3 = ta2 * ta;
-        double ta4 = ta2 * ta2;
-
-        double distance = 112.8561 - 29484.76 * ta + 5687858.0 * ta2 - 582954800.0 * ta3 + 24568860000.0 * ta4;
-        return Math.round(distance * 10) / 10.0; // round to 1 decimal places)
-    }
-
-    public static double calcDistanceByTaNew(LLResult result) {
         double ta = getAverageTa(result);
         double ta2 = ta * ta;
         double ta3 = ta2 * ta;

@@ -136,6 +136,7 @@ public class ShooterSubsystem extends StealthSubsystem {
     private boolean useCustomDistance = false;
     private boolean useShotOverride = false;
     private boolean useVelocityTolerance = false;
+    private boolean useCameraDistance = false;
 
     // only used for auto-tuning PIDF
     private boolean tuning = false;
@@ -255,7 +256,7 @@ public class ShooterSubsystem extends StealthSubsystem {
         } else {
             CameraSubsystem camera = robot.getCamera();
             double validCamDistance = camera.getValidCamDistance();
-            if (validCamDistance > 0) {
+            if (validCamDistance > 0 && useCameraDistance) {
                 // Only use camera distance if it is good
                 lastDistance = validCamDistance;
                 keyName = "Camera Distance";

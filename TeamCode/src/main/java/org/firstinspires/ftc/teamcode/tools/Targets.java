@@ -17,7 +17,7 @@ public class Targets {
     private static final Pose RED_AUDIENCE_TAGS = new Pose(58,57.87);
     private static final Pose RED_SCORE_TAGS = new Pose(58, 83.63);
     // Height from camera to April tag center (in inches)
-    private static final double HEIGHT = 38;
+    private static final double HEIGHT = 37;
 
     private static final Pose BLUE_SCORE_CELL = new Pose(83.5, 87.63);
     private static final Pose BLUE_AUDIENCE_CELL = new Pose(83.5, 52.87);

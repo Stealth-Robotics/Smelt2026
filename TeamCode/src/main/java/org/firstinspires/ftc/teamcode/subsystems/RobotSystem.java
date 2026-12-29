@@ -167,7 +167,7 @@ public class RobotSystem extends StealthSubsystem {
 
         // TODO: Panels drawing lib impacts loop time disable after testing
         telemetry.addData("Raw Ta", CameraSubsystem.getAverageTa(camera.getLastResult()));
-        telemetry.addData("New Dist", CameraSubsystem.calcDistanceByTaNew(camera.getLastResult()));
+        telemetry.addData("New Dist", CameraSubsystem.calcGoalDistanceByTa(camera.getLastResult()));
         draw(drivePose);
 
         updateCameraPipeline(drivePose);

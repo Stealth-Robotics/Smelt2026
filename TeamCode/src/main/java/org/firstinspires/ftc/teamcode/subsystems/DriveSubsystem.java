@@ -49,7 +49,7 @@ public class DriveSubsystem extends StealthSubsystem
     private boolean autoAim = false;
     private boolean isTeleOp = true;
 
-    private static final double SHOOT_TOLERANCE = 10;
+    private static final double SHOOT_TOLERANCE = 5.0;
 
     private final PIDFController headingController = new PIDFController(
             0.02,
@@ -124,17 +124,17 @@ public class DriveSubsystem extends StealthSubsystem
         double strafePow = strafe.getAsDouble() * currentPower * invert;
         double rotatePow = rotate.getAsDouble() * currentPower;
 
+        // Always calc target angle to update isAimed and isTargetValid
+        double targetAngle = Targets.getAngleErrorToTarget(getPose());
+
+        // Only use camera if we have a good distance. will return 0 if cameraToggle is false
+        if (camera.getValidCamDistance() > 0) {
+            lastTxDelta = camera.getAdjustedTx();
+        } else {
+            lastTxDelta = targetAngle;
+        }
 
         if (autoAim) {
-            double targetAngle = Targets.getAngleErrorToTarget(getPose());
-
-            // Only use camera if we have a good distance
-            if (camera.getValidCamDistance() > 0) {
-                lastTxDelta = camera.getAdjustedTx();
-            } else {
-                lastTxDelta = targetAngle;
-            }
-
             rotatePow = getScaledTxOutput(lastTxDelta, AUTO_AIM_TOLERANCE);
         }
 
@@ -190,6 +190,7 @@ public class DriveSubsystem extends StealthSubsystem
         // Setpoint is 0 degrees offset; calculate error using current txDelta measurement.
         headingController.setSetPoint(0);
         double pidOutput = headingController.calculate(txDelta);
+
         return Range.clip(pidOutput, -MAX_ROTATION_POWER, MAX_ROTATION_POWER);
     }
 

@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.tools.PoseTracker;
 import org.firstinspires.ftc.teamcode.tools.FieldConstants;
 import org.firstinspires.ftc.teamcode.tools.Pipeline;
@@ -27,7 +28,7 @@ import java.util.List;
 
 public class CameraSubsystem extends StealthSubsystem
 {
-    private boolean cameraToggle = true;
+    private boolean useCameraAiming = false;
     private final Telemetry telemetry = StealthOpMode.telemetry;
     public static final String NAME = "limelight";
     private  final Limelight3A limelight;
@@ -166,7 +167,7 @@ public class CameraSubsystem extends StealthSubsystem
      */
 
     public double getValidCamDistance() {
-        if (!cameraToggle) return 0;
+        if (!useCameraAiming) return 0;
         if (lastResultValid && ((getLastFiducialCount() >= Targets.MIN_FIDUCIAL_COUNT
                 && lastTaDistance < Targets.MAX_CAM_DISTANCE)
                 || !PoseTracker.isPoseValid())) {
@@ -177,16 +178,16 @@ public class CameraSubsystem extends StealthSubsystem
     }
 
     public boolean isCameraEnabled() {
-        return cameraToggle;
+        return useCameraAiming;
     }
 
-    public void setCameraToggle(boolean toggle) {
-        cameraToggle = toggle;
+    public void setUseCameraAiming(boolean toggle) {
+        useCameraAiming = toggle;
     }
 
-    public Command toggleCamera() {
+    public Command toggleCamCmd() {
         return runOnce(()-> {
-          cameraToggle = !cameraToggle;
+          useCameraAiming = !useCameraAiming;
         });
     }
 
@@ -352,6 +353,30 @@ public class CameraSubsystem extends StealthSubsystem
         for (int i = 0, n = fiducials.size(); i < n; i++) {
             sum += fiducials.get(i).getTargetArea();
         }
+
+        return sum / fiducials.size();
+    }
+
+    public static double getAveragePitch(@Nullable LLResult result) {
+        if (result == null || !result.isValid()) {
+            return 0.0;
+        }
+
+        List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+        if (fiducials == null || fiducials.isEmpty()) {
+            return 0.0;
+        }
+
+        double sum = 0.0;
+        for (LLResultTypes.FiducialResult tag : fiducials) {
+            YawPitchRollAngles o = tag.getTargetPoseRobotSpace().getOrientation();
+            StealthOpMode.telemetry.addData("tag " + tag.getFiducialId(), "yaw %.2f  pitch %.2f  roll %.2f",
+                    o.getYaw(AngleUnit.DEGREES),
+                    o.getPitch(AngleUnit.DEGREES),
+                    o.getRoll(AngleUnit.DEGREES));
+            sum += o.getPitch(AngleUnit.DEGREES);
+        }
+
         return sum / fiducials.size();
     }
 

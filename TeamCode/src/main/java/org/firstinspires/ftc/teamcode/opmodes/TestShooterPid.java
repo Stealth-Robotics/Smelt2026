@@ -11,11 +11,11 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 @TeleOp(name = "Test Shooter PID", group = "Tests")
 public class TestShooterPid extends BioBuzzOpMode {
 
-    private double kf = 0.000213;
-    private double kp = 0.003; //0.002;
+    private double kf = 0.000215;
+    private double kp = 0.0025; //0.002;
 
     private double ki = 0.0; //0.00005
-    private double kd = 0.00005; //0.00001;
+    private double kd = 0.00002; //0.00001;
 
     private static final double[] stepSizes = {0.01, 0.001, 0.0001, 0.00001, 0.000001};
 
@@ -84,12 +84,12 @@ public class TestShooterPid extends BioBuzzOpMode {
         });
 
         operator.getGamepadButton(GamepadKeys.Button.Y).whenPressed(()->{
-            ki += stepSizes[stepIndex];
+            kd += stepSizes[stepIndex];
             shooter.setController(kp, ki, kd, kf);
         });
 
         operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(()->{
-            ki -= stepSizes[stepIndex];
+            kd -= stepSizes[stepIndex];
             shooter.setController(kp, ki, kd, kf);
         });
 

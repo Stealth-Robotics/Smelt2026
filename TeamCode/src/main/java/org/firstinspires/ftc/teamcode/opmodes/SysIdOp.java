@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import java.util.ArrayList;
 import java.util.List;
 
-@TeleOp(name = "Auto-tune Shooter PID", group = "Tests")
+//@TeleOp(name = "Auto-tune Shooter PID", group = "Tests")
 public class SysIdOp extends BioBuzzOpMode {
 
     private enum TuningState {

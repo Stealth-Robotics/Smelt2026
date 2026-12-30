@@ -115,8 +115,8 @@ public class RobotSystem extends StealthSubsystem {
                 .whenReleased(drive.setAutoAimCmd(false));
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(()-> shooter.setStartShoot(true))
-                .whenReleased(()-> shooter.setStartShoot(false));
+                .whenPressed(shooter.startShootCmd().alongWith(drive.setAutoAimCmd(true)))
+                .whenReleased(shooter.stopShootCmd().alongWith(drive.setAutoAimCmd(false)));
 
         driver.getGamepadButton(GamepadKeys.Button.X)
                 .whenPressed(shooter::toggleFloatPower);
@@ -154,6 +154,7 @@ public class RobotSystem extends StealthSubsystem {
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(shooter.adjustBoostRpmCmd(25));
         operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(shooter.adjustBoostRpmCmd(-25));
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(light::toggleLight);
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(camera.toggleCamCmd());
     }
 
     @Override
@@ -166,8 +167,6 @@ public class RobotSystem extends StealthSubsystem {
         camera.update();
 
         // TODO: Panels drawing lib impacts loop time disable after testing
-        telemetry.addData("Raw Ta", CameraSubsystem.getAverageTa(camera.getLastResult()));
-        telemetry.addData("New Dist", CameraSubsystem.calcGoalDistanceByTa(camera.getLastResult()));
         draw(drivePose);
 
         updateCameraPipeline(drivePose);
@@ -177,15 +176,17 @@ public class RobotSystem extends StealthSubsystem {
 //        telemetry.addData("Slow Motion", drive.isSlowMo());
 //        telemetry.addData("Robot Centric", drive.isRobotCentric());
 //        telemetry.addData("Hold Mode", drive.isHoldMode());
-
-        telemetry.addData("Position Updates", updatePose);
+//        telemetry.addData("Position Updates", updatePose);
+        telemetry.addData("Use Camera Aiming", camera.isCameraEnabled());
+        telemetry.addData("Last Pose update", poseTimer.seconds());
 
         // TODO: remove for COMP
-        telemetry.addData("Last Pose update", poseTimer.seconds());
+        StealthOpMode.telemetry.addData("Avg Pitch", CameraSubsystem.getAveragePitch(camera.getLastResult()));
 
         LLResult result = camera.getLastResult();
         if (result != null && result.isValid()){
            double botDist = Targets.getDistanceToTarget(drivePose);
+
             telemetry.addData("Target Distance",
                     "Bot %.2f -  Ta %.2f = %.2f",
                     botDist,

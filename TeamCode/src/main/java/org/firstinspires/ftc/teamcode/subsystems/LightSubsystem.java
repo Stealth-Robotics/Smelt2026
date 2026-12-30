@@ -21,7 +21,6 @@ public class LightSubsystem extends StealthSubsystem {
     private Mode mode = Mode.OFF, shownMode = null;
     private int target = 0, sentBrightness = -1;
     private int eye, dir, eraseAt = -1;
-    private boolean isOn = false;
 
     public void setNiftyLed(int brightness) {
         request(Mode.WHITE, brightness);
@@ -38,8 +37,9 @@ public class LightSubsystem extends StealthSubsystem {
     private void request(Mode wanted, int brightness) {
         target = Range.clip(brightness, 0, 31);
         mode = target > 0 ? wanted : Mode.OFF;
-        isOn = mode != Mode.OFF;
-        niftyLed.turnAllOff();
+        if (mode == Mode.OFF) {
+            niftyLed.turnAllOff();
+        }
     }
 
 
@@ -66,8 +66,13 @@ public class LightSubsystem extends StealthSubsystem {
             niftyLed.setBrightness(target);
             sentBrightness = target;
         } else if (mode != shownMode) {
-            if (mode == Mode.WHITE) niftyLed.setColor(Color.WHITE);
-            else niftyLed.turnAllOff(); // OFF, or blank before Cylon
+            if (mode == Mode.WHITE) {
+                niftyLed.setColor(Color.WHITE);
+            }
+            else {
+                niftyLed.turnAllOff(); // OFF, or blank before Cylon
+            }
+
             shownMode = mode;
             eye = FIRST - 1;
             dir = 1;

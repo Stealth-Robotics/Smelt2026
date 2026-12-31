@@ -199,8 +199,9 @@ public class CameraSubsystem extends StealthSubsystem
         if (lastResultValid) {
             if (lastFiducialCount >= 2) {
                 Pose camPose = toPedroPose(lastResult.getBotpose());
-                double taDistance = calcGoalDistanceByTa(lastResult);
+                double taDistance = getLastTaDistance();
                 double camDistance = Targets.getDistanceToTarget(camPose);
+                telemetry.addData("Is Cam Pose", "Ta %.2f Ca %.2f Delta %.2f", taDistance, camDistance, taDistance - camDistance);
                 return Math.abs(taDistance - camDistance) < 1.0 && taDistance < 60 && taDistance > 35;
             }
         }

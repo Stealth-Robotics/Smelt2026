@@ -180,17 +180,6 @@ public class RobotSystem extends StealthSubsystem {
         telemetry.addData("Use Camera Aiming", camera.isCameraEnabled());
         telemetry.addData("Last Pose update", poseTimer.seconds());
 
-
-        LLResult result = camera.getLastResult();
-        if (result != null && result.isValid()){
-           double botDist = Targets.getDistanceToTarget(drivePose);
-
-            telemetry.addData("Target Distance",
-                    "Bot %.2f -  Ta %.2f = %.2f",
-                    botDist,
-                    camera.getLastTaDistance(),
-                    botDist - camera.getLastTaDistance());
-        }
     }
 
     /**
@@ -248,7 +237,7 @@ public class RobotSystem extends StealthSubsystem {
     public void updateDrivePosition() {
         // First check if we should update
         if (!updatePose || poseTimer.milliseconds() < POSE_TIMEOUT_MS) {
-            return;
+        //    return;
         }
 
         // Check if the robot is moving too much
@@ -260,6 +249,7 @@ public class RobotSystem extends StealthSubsystem {
         final double maxAngularSpeed = Math.toRadians(10);
 
         if (linearSpeed > maxLinearSpeed || angularSpeed > maxAngularSpeed) {
+            telemetry.addData("Velocity", "L %.2 A %.2", linearSpeed, angularSpeed);
             return;
         }
 
@@ -269,6 +259,9 @@ public class RobotSystem extends StealthSubsystem {
             assert camera.getLastResult() != null;
             drive.updatePosition(CameraSubsystem.toPedroPose(camera.getLastResult().getBotpose()));
             poseTimer.reset();
+        }
+        else {
+            telemetry.addLine("Cam Pose Invalid");
         }
     }
 

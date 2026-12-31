@@ -180,8 +180,6 @@ public class RobotSystem extends StealthSubsystem {
         telemetry.addData("Use Camera Aiming", camera.isCameraEnabled());
         telemetry.addData("Last Pose update", poseTimer.seconds());
 
-        // TODO: remove for COMP
-        StealthOpMode.telemetry.addData("Avg Pitch", CameraSubsystem.getAveragePitch(camera.getLastResult()));
 
         LLResult result = camera.getLastResult();
         if (result != null && result.isValid()){
@@ -258,19 +256,18 @@ public class RobotSystem extends StealthSubsystem {
         double linearSpeed = Math.hypot(velocity.vx, velocity.vy); // inches per second
         double angularSpeed = Math.abs(velocity.omega);            // radians per second
         // TODO: determine thresholds for when the robot is considered "slow enough"
-        final double maxLinearSpeed = 4.0;
-        final double maxAngularSpeed = Math.toRadians(5);
+        final double maxLinearSpeed = 5.0;
+        final double maxAngularSpeed = Math.toRadians(10);
 
         if (linearSpeed > maxLinearSpeed || angularSpeed > maxAngularSpeed) {
             return;
         }
 
         // finally check if we have a good enough vision measurement to update with
-        LLResult result = camera.getLastResult();
-        if (camera.isCamPoseValid(result)){
-            assert result != null;
+        if (camera.isCamPoseValid()){
             // TODO: decide to use MT2 or MT1 to update position
-            drive.updatePosition(CameraSubsystem.toPedroPose(result.getBotpose()));
+            assert camera.getLastResult() != null;
+            drive.updatePosition(CameraSubsystem.toPedroPose(camera.getLastResult().getBotpose()));
             poseTimer.reset();
         }
     }

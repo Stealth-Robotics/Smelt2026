@@ -193,14 +193,13 @@ public class CameraSubsystem extends StealthSubsystem
 
     /**
      * Checks to see if the result is good enough to update the robot pose
-     * @param result The LLResult from Limelight
      * @return true if the result is good enough to update the robot pose otherwise false
      */
-    public boolean isCamPoseValid(@Nullable LLResult result) {
-        if (result != null && result.isValid()) {
-            if (result.getFiducialResults().size() >= 3) {
-                Pose camPose = toPedroPose(result.getBotpose());
-                double taDistance = calcGoalDistanceByTa(result);
+    public boolean isCamPoseValid() {
+        if (lastResultValid) {
+            if (lastFiducialCount >= 2) {
+                Pose camPose = toPedroPose(lastResult.getBotpose());
+                double taDistance = calcGoalDistanceByTa(lastResult);
                 double camDistance = Targets.getDistanceToTarget(camPose);
                 return Math.abs(taDistance - camDistance) < 1.0 && taDistance < 60 && taDistance > 35;
             }

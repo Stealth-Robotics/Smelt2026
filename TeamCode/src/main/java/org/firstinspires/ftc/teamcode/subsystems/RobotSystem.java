@@ -236,8 +236,8 @@ public class RobotSystem extends StealthSubsystem {
      */
     public void updateDrivePosition() {
         // First check if we should update
-        if (!updatePose || poseTimer.milliseconds() < POSE_TIMEOUT_MS) {
-        //    return;
+        if (!updatePose || !camera.isLastResultValid() ) { //|| poseTimer.milliseconds() < POSE_TIMEOUT_MS) {
+            return;
         }
 
         // Check if the robot is moving too much
@@ -246,22 +246,20 @@ public class RobotSystem extends StealthSubsystem {
         double angularSpeed = Math.abs(velocity.omega);            // radians per second
         // TODO: determine thresholds for when the robot is considered "slow enough"
         final double maxLinearSpeed = 5.0;
-        final double maxAngularSpeed = Math.toRadians(10);
+        final double maxAngularSpeed = Math.toRadians(5);
 
         if (linearSpeed > maxLinearSpeed || angularSpeed > maxAngularSpeed) {
             telemetry.addData("Velocity", "L %.2 A %.2", linearSpeed, angularSpeed);
             return;
         }
 
+        assert camera.getLastResult() != null;
+        // TODO: decide to use MT2 or MT1 to update position
+        Pose camPose = CameraSubsystem.toPedroPose(camera.getLastResult().getBotpose());
         // finally check if we have a good enough vision measurement to update with
-        if (camera.isCamPoseValid()){
-            // TODO: decide to use MT2 or MT1 to update position
-            assert camera.getLastResult() != null;
-            drive.updatePosition(CameraSubsystem.toPedroPose(camera.getLastResult().getBotpose()));
+        if (camera.isCamPoseValid(camPose)){
+            drive.updatePosition(camPose);
             poseTimer.reset();
-        }
-        else {
-            telemetry.addLine("Cam Pose Invalid");
         }
     }
 
@@ -286,6 +284,14 @@ public class RobotSystem extends StealthSubsystem {
             if (result != null && result.isValid()) {
                mt2Pose = CameraSubsystem.toPedroPose(result.getBotpose_MT2());
                mt1Pose = CameraSubsystem.toPedroPose(result.getBotpose());
+               // TODO: TEMP !!!!!
+                double mt1Dist = Targets.getDistanceToTag(mt1Pose);
+                double mt2Dist = Targets.getDistanceToTag(mt2Pose);
+                telemetry.addData("Distances:", "mt1: %.2f, mt2 %.2f, Cam %.2f",
+                       mt1Dist , mt2Dist, camera.getLastTaDistance());
+                telemetry.addData("Deltas", "MT1 %.2f, MT2 %.2f",
+                        mt1Dist - camera.getLastTaDistance(),
+                        mt2Dist - camera.getValidCamDistance());
             }
 
             Drawing.drawBlockRobot(drivePose, mt2Pose, mt1Pose);

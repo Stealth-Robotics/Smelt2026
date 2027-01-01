@@ -87,7 +87,7 @@ public class TestShooterRange extends BioBuzzOpMode {
         return new RunCommand(() -> {
             telemetry.addData("Set Distance", shooter.getCustomDistance());
             telemetry.addData("Camera Distance", robot.getCamera().getLastTaDistance());
-            telemetry.addData("Pose Distance", Targets.getDistanceToTarget(robot.getDrive().getPose()));
+            telemetry.addData("Pose Distance", Targets.getDistanceToTag(robot.getDrive().getPose()));
             telemetry.addData("Shooter Last RPM", shooter.getLastTargetRpm());
             telemetry.addData("Shooter RPM", shooter.getCurrentRpm());
             telemetry.addData("Step Value", "%.5f", rpmSteps[stepIndex]);

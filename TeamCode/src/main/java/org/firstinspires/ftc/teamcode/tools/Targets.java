@@ -30,8 +30,8 @@ public class Targets {
      * @param drivePosition The current pose of the robot.
      * @return The distance to the target in inches.
      */
-    public static double getDistanceToTarget(Pose drivePosition) {
-        Pose targetPosition = getTarget(drivePosition);
+    public static double getDistanceToTag(Pose drivePosition) {
+        Pose targetPosition = getTagPosition(drivePosition);
         // From https://en.wikipedia.org/wiki/Euclidean_distance#Higher_dimensions
         return Math.sqrt(Math.pow(drivePosition.x() - targetPosition.x(),2) + Math.pow(drivePosition.y() - targetPosition.y(),2) + Math.pow(HEIGHT, 2));
     }
@@ -67,7 +67,7 @@ public class Targets {
      * @param robotPose The current pose of the robot.
      * @return The target position.
      */
-    public static Pose getTarget(Pose robotPose) {
+    public static Pose getTagPosition(Pose robotPose) {
         return Alliance.isRed() ?
                 (robotPose.y() > FieldConstants.FIELD_Y_CENTER ? RED_SCORE_TAGS : RED_AUDIENCE_TAGS) :
                 (robotPose.y() < FieldConstants.FIELD_Y_CENTER ? BLUE_AUDIENCE_TAGS : BLUE_SCORE_TAGS);

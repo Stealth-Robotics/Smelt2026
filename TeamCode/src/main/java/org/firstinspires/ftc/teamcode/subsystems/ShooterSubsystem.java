@@ -261,7 +261,7 @@ public class ShooterSubsystem extends StealthSubsystem {
                 keyName = "Camera Distance";
             } else if (PoseTracker.isPoseValid()) {
                 // Use robot pose only when not getting good camera data
-                lastDistance = Targets.getDistanceToTarget(robot.getDrive().getPose());
+                lastDistance = Targets.getDistanceToTag(robot.getDrive().getPose());
                 keyName = "Bot Pose Distance";
             } else if (camera.isLastResultValid()) {
                 // Last ditch effort to get a valid angle on target by using any camera result

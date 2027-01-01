@@ -12,13 +12,13 @@ public class LoopTimer {
     }
 
     public void update() {
-        telemetry.addData(keyName,"%.3f",getTime());
+        telemetry.addData(keyName, getTime());
         startTime = System.nanoTime();
     }
 
     public double getTime() {
         //makes it to milliseconds
-        return (double) (System.nanoTime() - startTime) / 1000000;
+        return Math.round((double) (System.nanoTime() - startTime) / 1000000);
     }
 
     public void reset() {

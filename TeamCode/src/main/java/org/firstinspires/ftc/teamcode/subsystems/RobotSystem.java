@@ -236,7 +236,10 @@ public class RobotSystem extends StealthSubsystem {
      */
     public void updateDrivePosition() {
         // First check if we should update
-        if (!updatePose || !camera.isLastResultValid() ) { //|| poseTimer.milliseconds() < POSE_TIMEOUT_MS) {
+        if (!updatePose
+                || !camera.isLastResultValid()
+                || shooter.isShooting()
+                || poseTimer.milliseconds() < POSE_TIMEOUT_MS) {
             return;
         }
 
@@ -249,7 +252,6 @@ public class RobotSystem extends StealthSubsystem {
         final double maxAngularSpeed = Math.toRadians(5);
 
         if (linearSpeed > maxLinearSpeed || angularSpeed > maxAngularSpeed) {
-            telemetry.addData("Velocity", "L %.2 A %.2", linearSpeed, angularSpeed);
             return;
         }
 
@@ -287,11 +289,13 @@ public class RobotSystem extends StealthSubsystem {
                // TODO: TEMP !!!!!
                 double mt1Dist = Targets.getDistanceToTag(mt1Pose);
                 double mt2Dist = Targets.getDistanceToTag(mt2Pose);
-                telemetry.addData("Distances:", "mt1: %.2f, mt2 %.2f, Cam %.2f",
+                double botDist = Targets.getDistanceToTag(drive.getPose());
+                telemetry.addData("Distances:", "mt1: %.2f, mt2 %.2f, Ta %.2f",
                        mt1Dist , mt2Dist, camera.getLastTaDistance());
                 telemetry.addData("Deltas", "MT1 %.2f, MT2 %.2f",
                         mt1Dist - camera.getLastTaDistance(),
-                        mt2Dist - camera.getValidCamDistance());
+                        mt2Dist - camera.getLastTaDistance());
+                telemetry.addData("Distance BOT", botDist);
             }
 
             Drawing.drawBlockRobot(drivePose, mt2Pose, mt1Pose);
@@ -309,6 +313,7 @@ public class RobotSystem extends StealthSubsystem {
             mt2Pose = CameraSubsystem.toPedroPose(result.getBotpose_MT2());
             mt1Pose = CameraSubsystem.toPedroPose(result.getBotpose());
         }
+
         Drawing.drawDebug(drive.getFollower(), mt2Pose, mt1Pose);
     }
 }

@@ -552,10 +552,18 @@ public class ShooterSubsystem extends StealthSubsystem {
     /**
      * Checks if the subsystem is currently actively trying to reach a target RPM.
      *
-     * @return true if target RPM is non-zero.
+     * @return true if waiting to shoot or shooting.
      */
     public boolean isActiveShot() {
         return  shootState != ShootState.NOT_SHOOTING;
+    }
+
+    /**
+     * Checks if the shooter is currently shooting
+     * @return true if the robot is in the shooting state
+     */
+    public boolean isShooting() {
+        return shootState == ShootState.SHOOTING;
     }
 
     /**

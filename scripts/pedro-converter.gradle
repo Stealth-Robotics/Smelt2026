@@ -1,0 +1,75 @@
+def converterSourceDir = layout.projectDirectory.dir('scripts')
+def converterClassesDir = layout.buildDirectory.dir('pedro-converter/classes')
+
+def compilePedroConverter = tasks.register('compilePedroConverter', JavaCompile) {
+    group = 'pedro'
+    description = 'Compiles the Pedro Visualizer to Red/Blue auto converter tool.'
+    source = fileTree(converterSourceDir) {
+        include 'ConvertPedroAuto.java'
+    }
+    classpath = files()
+    destinationDirectory.set(converterClassesDir)
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+}
+
+tasks.register('convertPedroAuto', JavaExec) {
+    group = 'pedro'
+    description = 'Converts a Pedro Visualizer Java file to a combined Red/Blue BioBuzzAutos class.'
+    dependsOn compilePedroConverter
+    classpath = files(compilePedroConverter.flatMap { it.destinationDirectory })
+    mainClass = 'ConvertPedroAuto'
+    workingDir = layout.projectDirectory.asFile
+
+    def inputProp = providers.gradleProperty('input')
+    def outputProp = providers.gradleProperty('output')
+    def classNameProp = providers.gradleProperty('className')
+    def redNameProp = providers.gradleProperty('redName')
+    def blueNameProp = providers.gradleProperty('blueName')
+    def redTeleOpProp = providers.gradleProperty('redTeleOp')
+    def blueTeleOpProp = providers.gradleProperty('blueTeleOp')
+    def transformProp = providers.gradleProperty('transform')
+    def baseProp = providers.gradleProperty('base')
+    def inPlaceProp = providers.gradleProperty('inPlace')
+    def stdoutProp = providers.gradleProperty('stdout')
+
+    doFirst {
+        def cliArgs = []
+        if (inputProp.isPresent()) {
+            cliArgs << '--input' << inputProp.get()
+        }
+        if (outputProp.isPresent()) {
+            cliArgs << '--output' << outputProp.get()
+        }
+        if (classNameProp.isPresent()) {
+            cliArgs << '--class-name' << classNameProp.get()
+        }
+        if (redNameProp.isPresent()) {
+            cliArgs << '--red-name' << redNameProp.get()
+        }
+        if (blueNameProp.isPresent()) {
+            cliArgs << '--blue-name' << blueNameProp.get()
+        }
+        if (redTeleOpProp.isPresent()) {
+            cliArgs << '--red-teleop' << redTeleOpProp.get()
+        }
+        if (blueTeleOpProp.isPresent()) {
+            cliArgs << '--blue-teleop' << blueTeleOpProp.get()
+        }
+        if (transformProp.isPresent()) {
+            cliArgs << '--transform' << transformProp.get()
+        }
+        if (baseProp.isPresent()) {
+            cliArgs << '--base' << baseProp.get()
+        }
+        if (inPlaceProp.isPresent() && inPlaceProp.get().toBoolean()) {
+            cliArgs << '--in-place'
+        }
+        if (stdoutProp.isPresent() && stdoutProp.get().toBoolean()) {
+            cliArgs << '--stdout'
+        }
+        if (!cliArgs.isEmpty()) {
+            args(cliArgs)
+        }
+    }
+}

@@ -29,3 +29,6 @@ allprojects {
 repositories {
     mavenCentral()
 }
+
+apply from: 'scripts/pedro-converter.gradle'
+
